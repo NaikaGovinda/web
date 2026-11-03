@@ -183,6 +183,110 @@
     </nav>
   </div>
 
+  <!-- Модальное окно полноэкранного просмотра фото -->
+  <div id="fullscreenPhotoModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 10001; align-items: center; justify-content: center;">
+    <div style="position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+      <!-- Кнопка закрытия -->
+      <button id="btnCloseFullscreen" style="
+          position: absolute;
+          top: 20px;
+          right: 20px;
+          width: 44px;
+          height: 44px;
+          background: rgba(255, 255, 255, 0.2);
+          border: none;
+          border-radius: 50%;
+          color: white;
+          font-size: 24px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 10;
+          transition: all 0.3s ease;
+      " onmouseover="this.style.background='rgba(255, 255, 255, 0.3)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.2)';">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+      </button>
+      
+      <!-- Стрелка влево -->
+      <button id="btnPrevFullscreen" style="
+          position: absolute;
+          left: 20px;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 50px;
+          height: 50px;
+          background: rgba(255, 255, 255, 0.2);
+          border: none;
+          border-radius: 50%;
+          color: white;
+          font-size: 24px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 10;
+          transition: all 0.3s ease;
+      " onmouseover="this.style.background='rgba(255, 255, 255, 0.3)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.2)';">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+          </svg>
+      </button>
+      
+      <!-- Стрелка вправо -->
+      <button id="btnNextFullscreen" style="
+          position: absolute;
+          right: 20px;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 50px;
+          height: 50px;
+          background: rgba(255, 255, 255, 0.2);
+          border: none;
+          border-radius: 50%;
+          color: white;
+          font-size: 24px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 10;
+          transition: all 0.3s ease;
+      " onmouseover="this.style.background='rgba(255, 255, 255, 0.3)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.2)';">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+          </svg>
+      </button>
+      
+      <!-- Счётчик фото -->
+      <div id="fullscreenCounter" style="
+          position: absolute;
+          bottom: 30px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: rgba(0, 0, 0, 0.6);
+          color: white;
+          padding: 8px 16px;
+          border-radius: 20px;
+          font-size: 14px;
+          font-weight: 600;
+          z-index: 10;
+      "></div>
+      
+      <!-- Основное фото -->
+      <img id="fullscreenImage" src="" style="
+          max-width: 90%;
+          max-height: 90%;
+          object-fit: contain;
+          border-radius: 8px;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      ">
+    </div>
+  </div>
+
   <!-- Модальное окно контактов лидера -->
   <div id="leaderContactModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;">
     <div class="card" style="width: 90%; max-width: 400px; max-height: 80vh; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.3); margin: auto; overflow-y: auto;">
@@ -224,7 +328,26 @@
 
       <!-- Контакты лидера -->
       <div id="leaderContactEditSection" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 2px solid #eef0f4;">
-        <h4 style="margin: 0 0 15px 0; font-size: 16px; color: #4a90e2;">👤 Контакты лидера</h4>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+          <h4 style="margin: 0; font-size: 16px; color: #4a90e2;">👤 Лидеры группы</h4>
+          <button type="button" id="btnAddLeader" style="background: #4a90e2; color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: none;">+ Добавить лидера</button>
+        </div>
+        
+        <!-- Форма поиска лидера (скрыта по умолчанию) -->
+        <div id="addLeaderForm" style="display: none; background: #f0f8ff; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 2px dashed #4a90e2;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+            <div style="font-size: 14px; font-weight: 700; color: #4a90e2;">➕ Добавить нового лидера</div>
+            <button type="button" id="btnCancelAddLeader" style="background: none; border: none; font-size: 18px; color: #888; cursor: pointer; padding: 0; width: 24px; height: 24px;">✕</button>
+          </div>
+          
+          <label for="leaderSearchInput" style="display:block; margin-bottom:8px; font-weight:600; font-size:13px;">Поиск пользователя</label>
+          <input type="text" id="leaderSearchInput" class="input-field" placeholder="Введите имя пользователя..." style="margin-bottom: 10px;">
+          
+          <!-- Результаты поиска -->
+          <div id="leaderSearchResults" style="max-height: 200px; overflow-y: auto;">
+            <p style="text-align: center; color: #888; padding: 15px; font-size: 13px;">Начните вводить имя для поиска</p>
+          </div>
+        </div>
         
         <div id="leaderContactEditFields">
           <!-- Поля будут добавлены динамически -->
@@ -921,7 +1044,16 @@
                 })
             });
             
-            const result = await response.json();
+            const text = await response.text();
+            let result;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             if (result.success) {
                 // Не сбрасываем lastCheckedMessageId — polling сам подхватит новые
                 await loadChatMessages();
@@ -1072,7 +1204,16 @@
                   recipient_id: activeChatRecipientId
                 })
               });
-              const result = await response.json();
+              const text = await response.text();
+              let result;
+              try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+              } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+              }
 
               if (result.success) {
                 if (typeof showToast === 'function') showToast('✅ Голосовое сообщение отправлено!');
@@ -1133,7 +1274,16 @@
                 body: JSON.stringify({ message_id: idToSend }) // Отправляем сохраненный ID
             });
     
-            const result = await response.json();
+            const text = await response.text();
+            let result;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             if (result.success) {
                 showToast('✅ Сообщение удалено');
                 await loadChatMessages();
@@ -2081,6 +2231,7 @@
     function renderLeaderContactEditFields() {
         const section = document.getElementById('leaderContactEditSection');
         const container = document.getElementById('leaderContactEditFields');
+        const btnAddLeader = document.getElementById('btnAddLeader');
         
         if (!section || !container) return;
         
@@ -2092,15 +2243,17 @@
         section.style.display = 'block';
         
         let html = '';
+        const hasSecondLeader = currentLeadersData.length > 1;
         
         currentLeadersData.forEach((leader, index) => {
             const fullName = `${escapeHtml(leader.first_name || '')} ${escapeHtml(leader.last_name || '')}`.trim();
             const leaderId = leader.id;
+            const isSecondLeader = index === 1;
             
             html += `
                 <div style="background: #f8f8fa; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #eef0f4;">
                     <div style="font-size: 14px; font-weight: 700; color: #1e1e20; margin-bottom: 12px;">
-                        ${fullName || 'Лидер #' + (index + 1)}
+                        ${isSecondLeader ? '🥈 ' : '🥇 '}${fullName || 'Лидер #' + (index + 1)}
                     </div>
                     
                     <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -2115,12 +2268,25 @@
                             <input type="text" id="leaderVk_${leaderId}" class="input-field" placeholder="Ссылка или username" 
                                    value="${escapeHtml(leader.vk_contact || '')}" style="font-size: 14px;">
                         </div>
+                        
+                        ${isSecondLeader ? `
+                        <div>
+                            <label for="leaderMax_${leaderId}" style="display:block; margin-bottom:5px; font-weight:600; font-size:13px;">📱 Контакт второго лидера</label>
+                            <input type="text" id="leaderMax_${leaderId}" class="input-field" placeholder="Telegram, телефон или ссылка" 
+                                   value="${escapeHtml(leader.max_contact || '')}" style="font-size: 14px;">
+                        </div>
+                        ` : ''}
                     </div>
                 </div>
             `;
         });
         
         container.innerHTML = html;
+        
+        // Показываем кнопку добавления лидера, если их меньше 2
+        if (btnAddLeader) {
+            btnAddLeader.style.display = hasSecondLeader ? 'none' : 'inline-block';
+        }
         
         // Добавляем обработчики для кнопок копирования
         setTimeout(() => {
@@ -2286,7 +2452,16 @@
                 body: formData
             });
 
-            const result = await response.json();
+            const text = await response.text();
+            let result;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
 
             if (result.success) {
                 showToast('✅ Данные группы обновлены!');
@@ -2302,13 +2477,15 @@
                 for (const leader of currentLeadersData) {
                     const phoneInput = document.getElementById(`leaderPhone_${leader.id}`);
                     const vkInput = document.getElementById(`leaderVk_${leader.id}`);
+                    const maxInput = document.getElementById(`leaderMax_${leader.id}`);
                     
                     if (phoneInput && vkInput) {
                         const contactData = {
                             group_id: currentGroupId,
                             leader_user_id: leader.id,
                             phone: phoneInput.value.trim(),
-                            vk_contact: vkInput.value.trim()
+                            vk_contact: vkInput.value.trim(),
+                            max_contact: maxInput ? maxInput.value.trim() : null
                         };
                         
                         try {
@@ -2319,7 +2496,16 @@
                                 body: JSON.stringify(contactData)
                             });
                             
-                            const contactResult = await contactResponse.json();
+                            const contactText = await contactResponse.text();
+                            let contactResult;
+                            try {
+                                const jsonIdx = contactText.indexOf('{');
+                                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                                contactResult = JSON.parse(contactText.substring(jsonIdx));
+                            } catch (e) {
+                                console.error('Ошибка парсинга:', e, 'Ответ сервера:', contactText.substring(0, 200));
+                                throw new Error('Ошибка сервера');
+                            }
                             if (!contactResult.success) {
                                 console.error('Ошибка сохранения контактов лидера:', contactResult.error);
                             }
@@ -2327,6 +2513,47 @@
                             console.error('Ошибка сети при сохранении контактов:', err);
                         }
                     }
+                }
+            }
+            
+            // Сохраняем данные второго лидера (если он добавлен вручную)
+            const secondLeaderPhone = document.getElementById('secondLeaderPhone');
+            const secondLeaderVk = document.getElementById('secondLeaderVk');
+            const secondLeaderMax = document.getElementById('secondLeaderMax');
+            
+            if (secondLeaderPhone && secondLeaderPhone.value.trim()) {
+                const contactData = {
+                    group_id: currentGroupId,
+                    phone: secondLeaderPhone.value.trim(),
+                    vk_contact: secondLeaderVk ? secondLeaderVk.value.trim() : '',
+                    max_contact: secondLeaderMax ? secondLeaderMax.value.trim() : ''
+                };
+                
+                try {
+                    const contactResponse = await fetch('/api/update_leader_contact.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify(contactData)
+                    });
+                    
+                    const contactText = await contactResponse.text();
+                    let contactResult;
+                    try {
+                        const jsonIdx = contactText.indexOf('{');
+                        if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                        contactResult = JSON.parse(contactText.substring(jsonIdx));
+                    } catch (e) {
+                        console.error('Ошибка парсинга:', e, 'Ответ сервера:', contactText.substring(0, 200));
+                        throw new Error('Ошибка сервера');
+                    }
+                    if (contactResult.success) {
+                        showToast('✅ Контакты второго лидера сохранены!');
+                    } else {
+                        console.error('Ошибка сохранения второго лидера:', contactResult.error);
+                    }
+                } catch (err) {
+                    console.error('Ошибка сети при сохранении второго лидера:', err);
                 }
             }
             
@@ -2344,11 +2571,11 @@
     
     // Меню настроек
     function toggleSettingsMenu() {
-        const menu = document.getElementById('settingsMenu');
-        if (menu) {
-            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-        }
-    }
+		const menu = document.getElementById('settingsMenu');
+		if (menu) {
+			menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+		}
+	}
 
     // Закрытие меню настроек при клике вне его
     // Закрытие меню настроек при клике вне его
@@ -2466,64 +2693,106 @@
         return;
       }
       
-      // Берем первого лидера (если нужно для всех — можно доработать)
-      const leader = currentLeadersData[0];
-      
-      // 🔍 ОТЛАДКА данных лидера
-      console.log('leader:', leader);
-      console.log('leader.phone:', leader.phone);
-      console.log('leader.vk_contact:', leader.vk_contact);
+      // Определяем, сколько лидеров и показываем всех
+      const leadersCount = currentLeadersData.length;
       
       let detailsHtml = '';
       
-      // Телефон
-      if (leader.phone) {
-        const cleanPhone = leader.phone.replace(/[^\d+]/g, '');
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        const insideTelegram = isInsideTelegram();
+      currentLeadersData.forEach((leader, index) => {
+        const isSecondLeader = index === 1;
+        const leaderName = `${escapeHtml(leader.first_name || '')} ${escapeHtml(leader.last_name || '')}`.trim() || `Лидер #${index + 1}`;
         
-        // Всегда добавляем кнопку "Скопировать"
-        detailsHtml += `
-          <a href="javascript:void(0)" 
-             onclick="copyPhoneNumber('${cleanPhone}')" 
-             style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f8fa; border-radius: 12px; text-decoration: none; color: #1e1e20; border: 1px solid #eef0f4; cursor: pointer;">
-            <span style="font-size: 20px;">📋</span>
-            <div>
-              <div style="font-size: 12px; color: #888; margin-bottom: 2px;">Скопировать номер</div>
-              <div style="font-size: 15px; font-weight: 600;">${escapeHtml(leader.phone)}</div>
-            </div>
-          </a>
-        `;
+        detailsHtml += `<div style="margin-bottom: ${isSecondLeader ? '20px' : '0'}; padding-bottom: ${isSecondLeader ? '15px' : '0'}; ${isSecondLeader ? 'border-top: 2px solid #eef0f4; margin-top: 15px;' : ''}">`;
+        detailsHtml += `<div style="font-size: 13px; font-weight: 700; color: #4a90e2; margin-bottom: 10px;">${isSecondLeader ? '🥈 ' : '🥇 '}${leaderName}</div>`;
         
-        // Дополнительно — кнопка "Позвонить", только если не Telegram
-        if (isMobile && !insideTelegram) {
+        // Телефон
+        if (leader.phone) {
+          const cleanPhone = leader.phone.replace(/[^\d+]/g, '');
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+          const insideTelegram = isInsideTelegram();
+          
+          // Всегда добавляем кнопку "Скопировать"
           detailsHtml += `
-            <a href="tel:${cleanPhone}" 
-               style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #e8f5e9; border-radius: 12px; text-decoration: none; color: #1e1e20; border: 1px solid #c8e6c9; cursor: pointer;">
-              <span style="font-size: 20px;">📞</span>
+            <a href="javascript:void(0)" 
+               onclick="copyPhoneNumber('${cleanPhone}')" 
+               style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f8fa; border-radius: 12px; text-decoration: none; color: #1e1e20; border: 1px solid #eef0f4; cursor: pointer; margin-bottom: 8px;">
+              <span style="font-size: 20px;">📋</span>
               <div>
-                <div style="font-size: 12px; color: #2e7d32; margin-bottom: 2px;">Позвонить</div>
+                <div style="font-size: 12px; color: #888; margin-bottom: 2px;">Скопировать номер</div>
                 <div style="font-size: 15px; font-weight: 600;">${escapeHtml(leader.phone)}</div>
               </div>
             </a>
           `;
+          
+          // Дополнительно — кнопка "Позвонить", только если не Telegram
+          if (isMobile && !insideTelegram) {
+            detailsHtml += `
+              <a href="tel:${cleanPhone}" 
+                 style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #e8f5e9; border-radius: 12px; text-decoration: none; color: #1e1e20; border: 1px solid #c8e6c9; cursor: pointer; margin-bottom: 8px;">
+                <span style="font-size: 20px;">📞</span>
+                <div>
+                  <div style="font-size: 12px; color: #2e7d32; margin-bottom: 2px;">Позвонить</div>
+                  <div style="font-size: 15px; font-weight: 600;">${escapeHtml(leader.phone)}</div>
+                </div>
+              </a>
+            `;
+          }
         }
-      }
-      
-      // ВКонтакте
-      if (leader.vk_contact) {
-        const vkLink = leader.vk_contact.startsWith('http') ? leader.vk_contact : `https://vk.com/${leader.vk_contact}`;
-        detailsHtml += `
-          <a href="${escapeHtml(vkLink)}" target="_blank" rel="noopener noreferrer"
-             style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f8fa; border-radius: 12px; text-decoration: none; color: #1e1e20; border: 1px solid #eef0f4;">
-            <span style="font-size: 20px;">🔵</span>
-            <div>
-              <div style="font-size: 12px; color: #888; margin-bottom: 2px;">ВКонтакте</div>
-              <div style="font-size: 15px; font-weight: 600;">Написать в VK</div>
-            </div>
-          </a>
-        `;
-      }
+        
+        // ВКонтакте
+        if (leader.vk_contact) {
+          const vkLink = leader.vk_contact.startsWith('http') ? leader.vk_contact : `https://vk.com/${leader.vk_contact}`;
+          detailsHtml += `
+            <a href="${escapeHtml(vkLink)}" target="_blank" rel="noopener noreferrer"
+               style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f8fa; border-radius: 12px; text-decoration: none; color: #1e1e20; border: 1px solid #eef0f4; cursor: pointer; margin-bottom: 8px;">
+              <span style="font-size: 20px;">🔵</span>
+              <div>
+                <div style="font-size: 12px; color: #888; margin-bottom: 2px;">ВКонтакте</div>
+                <div style="font-size: 15px; font-weight: 600;">Написать в VK</div>
+              </div>
+            </a>
+          `;
+        }
+        
+        // Контакт второго лидера (max_contact)
+        if (isSecondLeader && leader.max_contact) {
+          const isTelegramLink = leader.max_contact.startsWith('https://t.me/') || leader.max_contact.startsWith('http://t.me/');
+          const isVkLink = leader.max_contact.startsWith('http') && leader.max_contact.includes('vk.com');
+          
+          if (isTelegramLink) {
+            // Telegram ссылка
+            detailsHtml += `
+              <a href="${escapeHtml(leader.max_contact)}" target="_blank" rel="noopener noreferrer"
+                 style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f8fa; border-radius: 12px; text-decoration: none; color: #1e1e20; border: 1px solid #eef0f4; cursor: pointer; margin-bottom: 8px;">
+                <span style="font-size: 20px;">✈️</span>
+                <div>
+                  <div style="font-size: 12px; color: #888; margin-bottom: 2px;">Telegram</div>
+                  <div style="font-size: 15px; font-weight: 600;">Написать в Telegram</div>
+                </div>
+              </a>
+            `;
+          } else if (isVkLink) {
+            // VK ссылка (уже есть)
+            // Пропускаем, так как VK уже добавлен выше
+          } else {
+            // Телефон или другой текст — копируем в буфер
+            const cleanMaxContact = leader.max_contact.replace(/[^\d+\w@]/g, '');
+            detailsHtml += `
+              <a href="javascript:void(0)" 
+                 onclick="copyPhoneNumber('${escapeHtml(leader.max_contact)}')" 
+                 style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f8fa; border-radius: 12px; text-decoration: none; color: #1e1e20; border: 1px solid #eef0f4; cursor: pointer; margin-bottom: 8px;">
+                <span style="font-size: 20px;">📋</span>
+                <div>
+                  <div style="font-size: 12px; color: #888; margin-bottom: 2px;">Скопировать контакт</div>
+                  <div style="font-size: 15px; font-weight: 600;">${escapeHtml(leader.max_contact)}</div>
+                </div>
+              </a>
+            `;
+          }
+        }
+        
+        detailsHtml += `</div>`;
+      });
       
       if (!detailsHtml) {
         detailsHtml = '<p style="text-align: center; color: #888;">Контактная информация отсутствует</p>';
@@ -2752,14 +3021,15 @@
 
             selectedPhotoFiles = processedFiles;
             console.log('Processed files ready for upload:', selectedPhotoFiles.length, selectedPhotoFiles.map(f => f.name));
-            showPhotoPreviews(processedFiles);
             
-            if (hasHeic && processedFiles.length > 0) {
-                previewArea.innerHTML = '✅ Конвертация завершена! (' + processedFiles.length + ' фото)';
-                previewArea.style.color = '#4caf50';
-                setTimeout(() => {
-                    previewArea.style.color = '#888';
-                }, 3000);
+            // Показываем превью
+            if (processedFiles.length > 0) {
+                showPhotoPreviews(processedFiles);
+            }
+            
+            // Скрываем область загрузки фото
+            if (previewArea) {
+                previewArea.style.display = 'none';
             }
         } catch (err) {
             console.error('Error processing files:', err);
@@ -2771,23 +3041,79 @@
 
     // Показ превью выбранных фото
     function showPhotoPreviews(files) {
+        console.log('[PREVIEW] Показываем превью для файлов:', files.length);
+        
         const previewArea = document.getElementById('photoPreviewArea');
-        const previewGrid = document.getElementById('photosPreviewGrid');
+        let previewGrid = document.getElementById('photosPreviewGrid');
         const selectedPhotosDiv = document.getElementById('selectedPhotosPreview');
 
-        if (previewArea) previewArea.style.display = 'none';
-        if (selectedPhotosDiv) selectedPhotosDiv.style.display = 'block';
-        if (!previewGrid) return;
+        console.log('[PREVIEW] Elements:', { previewArea, previewGrid, selectedPhotosDiv });
 
-        let html = '';
+        // Если сетка не найдена, создаём её
+        if (!previewGrid && selectedPhotosDiv) {
+            console.log('[PREVIEW] Creating preview grid...');
+            previewGrid = document.createElement('div');
+            previewGrid.id = 'photosPreviewGrid';
+            previewGrid.style.cssText = 'display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 200px; overflow-y: auto; padding: 5px;';
+            selectedPhotosDiv.appendChild(previewGrid);
+            console.log('[PREVIEW] Grid created and appended');
+        }
+
+        if (!previewGrid || !selectedPhotosDiv) {
+            console.error('[PREVIEW] Elements still not found!');
+            return;
+        }
+
+        // Показываем контейнер превью
+        selectedPhotosDiv.style.display = 'block';
+        
+        if (previewArea) {
+            previewArea.style.display = 'none';
+        }
+        
+        // Очищаем сетку
+        previewGrid.innerHTML = '';
+        
+        // Обновляем заголовок
+        let title = selectedPhotosDiv.querySelector('h4');
+        if (!title) {
+            title = document.createElement('h4');
+            title.style.cssText = 'margin: 0 0 10px 0; font-size: 14px; color: #666;';
+            selectedPhotosDiv.insertBefore(title, previewGrid);
+        }
+        title.textContent = `Выбранные фото (${files.length} шт.):`;
+        
+        // Конвертируем каждое фото в base64 и показываем превью
+        let loadedCount = 0;
+        
         files.forEach((file, index) => {
+            console.log('[PREVIEW] Loading file:', index + 1, file.name);
             const reader = new FileReader();
             reader.onload = function(e) {
-                html += `<div style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden;">
-                    <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;">
-                    <div style="position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6); color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px;">${index + 1}</div>
-                </div>`;
-                previewGrid.innerHTML = html;
+                const base64 = e.target.result;
+                console.log('[PREVIEW] File loaded:', index + 1, 'length:', base64.length);
+                
+                // Создаём элемент превью
+                const slide = document.createElement('div');
+                slide.style.cssText = 'position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);';
+                slide.innerHTML = `
+                    <img src="${base64}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div style="position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.7); color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;">${index + 1}</div>
+                `;
+                
+                previewGrid.appendChild(slide);
+                loadedCount++;
+                
+                console.log('[PREVIEW] Appended slide:', index + 1, 'Total:', loadedCount);
+                console.log('[PREVIEW] Grid children:', previewGrid.children.length);
+                
+                // Проверяем после загрузки всех
+                if (loadedCount === files.length) {
+                    console.log('[PREVIEW] All files loaded! Grid has', previewGrid.children.length, 'children');
+                }
+            };
+            reader.onerror = function(err) {
+                console.error('[PREVIEW] Error loading file:', index, err);
             };
             reader.readAsDataURL(file);
         });
@@ -3198,11 +3524,138 @@
                     box-shadow: 0 4px 12px rgba(0,0,0,0.4);
                     transition: all 0.2s ease;
                 " title="Удалить фото" onmouseover="this.style.background='rgba(255, 59, 48, 1)'; this.style.transform='scale(1.1)';" onmouseout="this.style.background='rgba(255, 59, 48, 0.95)'; this.style.transform='scale(1)';">🗑</button>
+                
+                <div id="btnFullscreenPhoto" onclick="openFullscreenModal(currentPhotoIndex)" style="
+                    position: static;
+                    width: 36px;
+                    height: 36px;
+                    background: rgba(74, 144, 226, 0.95);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+                    transition: all 0.2s ease;
+                " onmouseover="this.style.background='rgba(74, 144, 226, 1)'; this.style.transform='scale(1.1)';" onmouseout="this.style.background='rgba(74, 144, 226, 0.95)'; this.style.transform='scale(1)';" title="Открыть на весь экран">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                </div>
             </div>
             ` : ''}
-            <div id="groupPhotosContainer" class="swiper">
+            <div id="groupPhotosContainer" class="swiper" style="position: relative;">
                 <div class="swiper-wrapper"></div>
                 <div class="swiper-pagination"></div>
+                
+                <!-- Стильные стрелки навигации -->
+                <div class="swiper-button-prev-custom" style="
+                    position: absolute;
+                    left: 10px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: 40px;
+                    height: 40px;
+                    background: rgba(255, 255, 255, 0.95);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+                    transition: all 0.3s ease;
+                    z-index: 10;
+                    color: #4a90e2;
+                    font-size: 18px;
+                " onmouseover="this.style.background='rgba(74, 144, 226, 0.95)'; this.style.color='white'; this.style.transform='translateY(-50%) scale(1.1)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.95)'; this.style.color='#4a90e2'; this.style.transform='translateY(-50%) scale(1)';">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                </div>
+                
+                <div class="swiper-button-next-custom" style="
+                    position: absolute;
+                    right: 10px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: 40px;
+                    height: 40px;
+                    background: rgba(255, 255, 255, 0.95);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+                    transition: all 0.3s ease;
+                    z-index: 10;
+                    color: #4a90e2;
+                    font-size: 18px;
+                " onmouseover="this.style.background='rgba(74, 144, 226, 0.95)'; this.style.color='white'; this.style.transform='translateY(-50%) scale(1.1)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.95)'; this.style.color='#4a90e2'; this.style.transform='translateY(-50%) scale(1)';">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </div>
+                
+                <!-- Миниатюры внизу -->
+                <div id="photosThumbnailsContainer" style="
+                    margin-top: 12px;
+                    padding: 10px 0;
+                    position: relative;
+                ">
+                    <!-- Кнопка режима редактирования порядка -->
+                    <button id="btnEditPhotoOrder" style="
+                        position: absolute;
+                        top: 5px;
+                        right: 5px;
+                        width: 32px;
+                        height: 32px;
+                        background: rgba(74, 144, 226, 0.9);
+                        border: none;
+                        border-radius: 50%;
+                        color: white;
+                        font-size: 16px;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        z-index: 10;
+                        transition: all 0.3s ease;
+                    " onmouseover="this.style.background='rgba(74, 144, 226, 1)'; this.style.transform='scale(1.1)';" onmouseout="this.style.background='rgba(74, 144, 226, 0.9)'; this.style.transform='scale(1)';" title="Изменить порядок фото">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                    </button>
+                    
+                    <!-- Кнопка сохранить порядок (скрыта по умолчанию) -->
+                    <button id="btnSavePhotoOrder" style="
+                        position: absolute;
+                        top: 5px;
+                        right: 45px;
+                        width: 32px;
+                        height: 32px;
+                        background: rgba(52, 199, 89, 0.9);
+                        border: none;
+                        border-radius: 50%;
+                        color: white;
+                        font-size: 16px;
+                        cursor: pointer;
+                        display: none;
+                        align-items: center;
+                        justify-content: center;
+                        z-index: 10;
+                        transition: all 0.3s ease;
+                    " onmouseover="this.style.background='rgba(52, 199, 89, 1)'; this.style.transform='scale(1.1)';" onmouseout="this.style.background='rgba(52, 199, 89, 0.9)'; this.style.transform='scale(1)';" title="Сохранить порядок">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </button>
+                    
+                    <div class="thumbnails-swiper" style="width: 100%;">
+                        <div class="thumbnails-swiper-wrapper" style="display: flex; transition: transform;"></div>
+                    </div>
+                </div>
             </div>
         </div>
         </div>
@@ -3333,130 +3786,507 @@
                   // Добавляем пагинацию
                   const paginationDiv = photosContainer.querySelector('.swiper-pagination');
                   
+                  // Навешиваем обработчики на кнопки
+                  const applyButton = document.getElementById('btnApply');
+                  if (applyButton) {
+                      applyButton.onclick = function() {
+                          submitApplication(currentGroupId);
+                      };
+                  }
+                  
+                  // Обработчик для кнопки "Загрузить аватар" в меню настроек
+                  const uploadAvatarBtn = document.getElementById('btnUploadAvatarMenu');
+                  if (uploadAvatarBtn) {
+                      uploadAvatarBtn.onclick = function(e) {
+                          console.log('=== Upload Avatar Button Clicked ===');
+                          e.preventDefault();
+                          e.stopPropagation();
+                          console.log('canManageEvents:', canManageEvents);
+                          if (canManageEvents) {
+                              // Создаём временный input для открытия диалога выбора файла
+                              const tempInput = document.createElement('input');
+                              tempInput.type = 'file';
+                              tempInput.accept = 'image/*';
+                              tempInput.style.display = 'none';
+                              document.body.appendChild(tempInput);
+                              
+                              tempInput.onchange = function(event) {
+                                  const file = event.target.files[0];
+                                  if (file) {
+                                      console.log('Selected file:', file.name, file.type, file.size);
+                                      // Вызываем ту же функцию, что и при загрузке аватара
+                                      processAvatarFile(file);
+                                  }
+                              };
+                              
+                              tempInput.click();
+                              
+                              // Удаляем временный input после выбора
+                              setTimeout(() => {
+                                  document.body.removeChild(tempInput);
+                              }, 1000);
+                          } else {
+                              showToast('⚠️ Только лидер или администратор может загрузить аватар');
+                          }
+                          document.getElementById('settingsMenu').style.display = 'none';
+                      };
+                      console.log('✅ Upload avatar button handler attached');
+                  } else {
+                      console.error('❌ Upload avatar button not found!');
+                  }
+
+                  // Логика мгновенного превью и автоматической отправки файла на сервер (только для лидеров)
+                  if (canManageEvents) {
+                      document.getElementById('groupAvatarFile')?.addEventListener('change', async function(e) {
+                          const files = e.target.files;
+                          if (files && files.length > 0) {
+                              let file = files[0];
+                              
+                              console.log('=== Avatar upload ===');
+                              console.log('File name:', file.name);
+                              console.log('File type:', file.type);
+                              console.log('File size:', file.size);
+
+                              // Проверяем HEIC ДО проверки MIME типа
+                              const isHeic = file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
+                              
+                              if (isHeic) {
+                                  console.log('✅ HEIC file detected, will convert first');
+                                  showToast('⏳ Конвертация HEIC в JPEG...');
+                                  
+                                  const jpegFile = await convertHeicToJpeg(file);
+                                  if (!jpegFile) {
+                                      showToast('❌ Ошибка конвертации HEIC');
+                                      return;
+                                  }
+                                  file = jpegFile;
+                                  console.log('✅ HEIC converted to:', file.name, 'type:', file.type, 'size:', file.size);
+                              } else {
+                                  // Проверяем MIME тип только для НЕ-HEIC файлов
+                                  if (!file.type.startsWith('image/')) {
+                                      showToast('❌ Пожалуйста, выберите файл изображения');
+                                      console.error('Invalid file type:', file.type, 'for file:', file.name);
+                                      return;
+                                  }
+                                  console.log('✅ Valid image file:', file.type);
+                              }
+
+                              const reader = new FileReader();
+                              reader.onload = function(event) {
+                                  openCropperModal(event.target.result, '/api/upload_group_avatar.php');
+                              };
+                              reader.readAsDataURL(file);
+                          }
+                      });
+                  }
+                  
                   // Инициализируем Swiper
                   if (typeof Swiper === 'undefined') {
                       console.error('Swiper is not available!');
                       return;
                   }
                   
+                  // Создаём миниатюры
+                  const thumbnailsWrapper = photosContainer.querySelector('.thumbnails-swiper-wrapper');
+                  let thumbnailsHtml = '';
+                  data.photos.forEach((photo, index) => {
+                      if (photo.photo_url) {
+                          let photoSrc = photo.photo_url;
+                          if (!photoSrc.startsWith('/')) {
+                              photoSrc = '/' + photoSrc;
+                          }
+                          const fullUrl = photoSrc.startsWith('/') ? window.location.origin + photoSrc : photoSrc;
+                          
+                          thumbnailsHtml += `
+                              <div class="thumbnail-slide" data-photo-id="${photo.id}" data-index="${index}" style="
+                                  flex: 0 0 auto;
+                                  width: 70px;
+                                  height: 70px;
+                                  margin-right: 8px;
+                                  border-radius: 8px;
+                                  overflow: hidden;
+                                  cursor: pointer;
+                                  border: 2px solid transparent;
+                                  transition: all 0.3s ease;
+                              " onmouseover="this.style.borderColor='#4a90e2'; this.style.transform='scale(1.05)';" onmouseout="this.style.borderColor='transparent'; this.style.transform='scale(1)';">
+                                  <img src="${fullUrl}" style="width: 100%; height: 100%; object-fit: cover;">
+                              </div>
+                          `;
+                      }
+                  });
+                  if (thumbnailsWrapper) {
+                      thumbnailsWrapper.innerHTML = thumbnailsHtml;
+                  }
+                  
                   const swiper = new Swiper('.swiper', {
                       slidesPerView: 1,
                       spaceBetween: 10,
-                      pagination: {
-                          el: '.swiper-pagination',
-                          clickable: true,
-                          formatFractionRatio: (current, total) => `${current}/${total}`
+                      navigation: {
+                          nextEl: '.swiper-button-next-custom',
+                          prevEl: '.swiper-button-prev-custom',
                       },
+                      // Убрали пагинацию - вместо неё миниатюры
                       on: {
                           slideChange: function() {
                               if (photoCounter && canManageEvents) {
                                   photoCounter.textContent = `${this.realIndex + 1}/${this.slides.length}`;
                               }
                               currentPhotoIndex = this.realIndex;
+                              
+                              // Обновляем активную миниатюру
+                              updateActiveThumbnail(this.realIndex);
+                              
+                              // Прокручиваем миниатюры к активной
+                              scrollThumbnailToActive(this.realIndex);
                           }
                       }
                   });
                   
-                  // Показываем счётчик только для лидеров/админов
-                  if (photoCounter && canManageEvents) {
-                      photoCounter.style.display = 'block';
-                      photoCounter.textContent = `1/${swiper.slides.length}`;
+                  // Функция обновления активной миниатюры
+                  function updateActiveThumbnail(activeIndex) {
+                      const thumbnails = photosContainer.querySelectorAll('.thumbnail-slide');
+                      thumbnails.forEach((thumb, index) => {
+                          if (index === activeIndex) {
+                              thumb.style.borderColor = '#4a90e2';
+                              thumb.style.transform = 'scale(1.1)';
+                          } else {
+                              thumb.style.borderColor = 'transparent';
+                              thumb.style.transform = 'scale(1)';
+                          }
+                      });
+                  }
+                  
+                  // Функция прокрутки миниатюр к активной
+                  function scrollThumbnailToActive(activeIndex) {
+                      const thumbnails = photosContainer.querySelectorAll('.thumbnail-slide');
+                      const thumbnailsContainer = photosContainer.querySelector('.thumbnails-swiper');
+                      
+                      if (thumbnails.length === 0 || !thumbnailsContainer) return;
+                      
+                      const thumbnailWidth = 78; // 70px + 8px margin
+                      const containerWidth = thumbnailsContainer.offsetWidth;
+                      const scrollPosition = Math.max(0, (activeIndex * thumbnailWidth) - (containerWidth / 2) + 35);
+                      
+                      thumbnailsWrapper.style.transform = `translateX(-${scrollPosition}px)`;
+                  }
+                  
+                  // Обработчик клика по миниатюре
+                  photosContainer.addEventListener('click', function(e) {
+                      const thumbnail = e.target.closest('.thumbnail-slide');
+                      if (thumbnail) {
+                          const index = parseInt(thumbnail.dataset.index);
+                          swiper.slideTo(index);
+                      }
+                  });
+                  
+                  // Обработчик кнопки полноэкранного просмотра (теперь не нужен, так как onclick в HTML)
+                  // const btnFullscreen = document.getElementById('btnFullscreenPhoto');
+                  
+                  // === ПРОКРУТКА МИНИАТЮР КОЛЕСИКОМ МЫШИ ===
+                  let currentTranslate = 0;
+                  let prevTranslate = 0;
+                  
+                  const thumbnailsContainer = document.getElementById('photosThumbnailsContainer');
+                  if (thumbnailsContainer) {
+                      thumbnailsContainer.addEventListener('wheel', function(e) {
+                          e.preventDefault();
+                          
+                          const scrollAmount = e.deltaY || e.deltaX;
+                          const newPosition = currentTranslate - scrollAmount * 2;
+                          
+                          // Ограничиваем прокрутку
+                          const maxTranslate = 0;
+                          const minTranslate = -(thumbnailsWrapper.scrollWidth - thumbnailsWrapper.parentElement.offsetWidth);
+                          currentTranslate = Math.max(minTranslate, Math.min(maxTranslate, newPosition));
+                          
+                          thumbnailsWrapper.style.transform = `translateX(${currentTranslate}px)`;
+                          prevTranslate = currentTranslate;
+                      }, { passive: false });
+                  }
+                  
+                  // === ФУНКЦИОНАЛ ИЗМЕНЕНИЯ ПОРЯДКА ФОТО ===
+                  let isEditMode = false;
+                  
+                  // Получаем массив photoData для сохранения порядка
+                  const photoData = data.photos.filter(p => p.photo_url);
+                  
+                  // Глобальная функция сброса всех миниатюр
+                  function resetAllThumbnails() {
+                      const thumbnails = document.querySelectorAll('.thumbnail-slide');
+                      thumbnails.forEach(thumb => {
+                          // Удаляем все inline стили
+                          thumb.removeAttribute('style');
+                      });
+                      
+                      // Применяем базовые стили через classList или setAttribute
+                      thumbnails.forEach(thumb => {
+                          thumb.setAttribute('style', 
+                              'flex: 0 0 auto; width: 70px; height: 70px; margin-right: 8px; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: all 0.3s ease;'
+                          );
+                      });
+                  }
+                  
+                  // Кнопка режима редактирования
+                  const btnEditOrder = document.getElementById('btnEditPhotoOrder');
+                  const btnSaveOrder = document.getElementById('btnSavePhotoOrder');
+                  
+                  if (btnEditOrder && btnSaveOrder) {
+                      btnEditOrder.addEventListener('click', function() {
+                          isEditMode = !isEditMode;
+                          
+                          if (isEditMode) {
+                              btnEditOrder.style.background = 'rgba(255, 159, 67, 0.9)';
+                              btnEditOrder.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+                              btnSaveOrder.style.display = 'flex';
+                              
+                              // Делаем миниатюры перетаскиваемыми
+                              makeThumbnailsDraggable();
+                              
+                              // Добавляем глобальный обработчик mouseup
+                              document.addEventListener('mouseup', handleGlobalMouseUp);
+                              
+                              showToast('✋ Режим редактирования: перетащите миниатюры для изменения порядка');
+                          } else {
+                              // Убираем глобальный обработчик
+                              document.removeEventListener('mouseup', handleGlobalMouseUp);
+                              resetEditMode();
+                          }
+                      });
+                      
+                      btnSaveOrder.addEventListener('click', async function() {
+                          if (!isEditMode) return;
+                          
+                          btnSaveOrder.disabled = true;
+                          btnSaveOrder.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10" stroke-dasharray="30" stroke-dashoffset="10"/></svg>';
+                          
+                          // Собираем новый порядок из data-index
+                          const thumbnails = photosContainer.querySelectorAll('.thumbnail-slide');
+                          const newOrder = [];
+                          thumbnails.forEach(thumb => {
+                              const photoId = parseInt(thumb.dataset.photoId);
+                              const newIndex = parseInt(thumb.dataset.index);
+                              
+                              console.log('[ORDER] Thumbnail:', {
+                                  photoId: photoId,
+                                  newIndex: newIndex,
+                                  rawPhotoId: thumb.dataset.photoId,
+                                  rawIndex: thumb.dataset.index
+                              });
+                              
+                              newOrder.push({
+                                  id: photoId,
+                                  new_order: newIndex
+                              });
+                          });
+                          
+                          console.log('[ORDER] Full payload:', {
+                              group_id: currentGroupId,
+                              photos_order: newOrder
+                          });
+                          
+                          // Сбрасываем режим редактирования перед сохранением
+                          resetAllThumbnails();
+                          
+                          try {
+                              const response = await fetch('/api/update_photo_order.php', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  credentials: 'include',
+                                  body: JSON.stringify({
+                                      group_id: currentGroupId,
+                                      photos_order: newOrder
+                                  })
+                              });
+                              
+                              const rawText = await response.text();
+                              console.log('[ORDER] Server response:', rawText);
+                              
+                              const jsonIdx = rawText.indexOf('{');
+                              if (jsonIdx === -1) throw new Error('Не JSON: ' + rawText.substring(0, 100));
+                              
+                              const result = JSON.parse(rawText.substring(jsonIdx));
+                              
+                              if (result.success) {
+                                  showToast('✅ Порядок фото сохранен!');
+                                  resetEditMode();
+                                  // Перезагружаем страницу для обновления порядка
+                                  setTimeout(() => loadGroup(), 1000);
+                              } else {
+                                  showToast('❌ Ошибка: ' + (result.error || 'не удалось сохранить'));
+                              }
+                          } catch (err) {
+                              console.error('Ошибка сохранения порядка:', err);
+                              showToast('❌ Ошибка сети');
+                          } finally {
+                              btnSaveOrder.disabled = false;
+                              btnSaveOrder.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+                          }
+                      });
+                  }
+                  
+                  // Глобальный обработчик mouseup - сбрасывает курсор при отпускании мыши
+                  function handleGlobalMouseUp() {
+                      resetAllThumbnails();
+                  }
+                  
+                  function resetEditMode() {
+                      isEditMode = false;
+                      btnEditOrder.style.background = 'rgba(74, 144, 226, 0.9)';
+                      btnEditOrder.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+                      btnSaveOrder.style.display = 'none';
+                      
+                      // Сбрасываем все миниатюры
+                      resetAllThumbnails();
+                      
+                      // Убираем drag-and-drop
+                      document.querySelectorAll('.thumbnail-slide').forEach(thumb => {
+                          thumb.draggable = false;
+                          thumb.removeAttribute('style');
+                          thumb.setAttribute('style',
+                              'flex: 0 0 auto; width: 70px; height: 70px; margin-right: 8px; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: all 0.3s ease;'
+                          );
+                      });
+                  }
+                  
+                  function makeThumbnailsDraggable() {
+                      const thumbnails = photosContainer.querySelectorAll('.thumbnail-slide');
+                      let draggedThumb = null;
+                      let touchStartX = 0;
+                      let touchStartY = 0;
+                      
+                      thumbnails.forEach((thumb, index) => {
+                          thumb.draggable = true;
+                          
+                          // Mouse events
+                          thumb.addEventListener('dragstart', function(e) {
+                              draggedThumb = this;
+                              this.setAttribute('style',
+                                  'flex: 0 0 auto; width: 70px; height: 70px; margin-right: 8px; border-radius: 8px; overflow: hidden; cursor: grabbing; opacity: 0.5; border: 2px solid #4a90e2; transition: all 0.3s ease;'
+                              );
+                              e.dataTransfer.effectAllowed = 'move';
+                              e.dataTransfer.setData('text/plain', index);
+                          });
+                          
+                          thumb.addEventListener('dragover', function(e) {
+                              if (e.preventDefault) {
+                                  e.preventDefault();
+                              }
+                              e.dataTransfer.dropEffect = 'move';
+                              this.setAttribute('style',
+                                  'flex: 0 0 auto; width: 70px; height: 70px; margin-right: 8px; border-radius: 8px; overflow: hidden; cursor: pointer; transform: scale(1.1); border: 2px solid #ff9500; transition: all 0.3s ease;'
+                              );
+                          });
+                          
+                          thumb.addEventListener('dragleave', function() {
+                              this.setAttribute('style',
+                                  'flex: 0 0 auto; width: 70px; height: 70px; margin-right: 8px; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: all 0.3s ease;'
+                              );
+                          });
+                          
+                          thumb.addEventListener('drop', function(e) {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              
+                              if (draggedThumb && draggedThumb !== this) {
+                                  const fromIndex = parseInt(draggedThumb.dataset.index);
+                                  const toIndex = parseInt(this.dataset.index);
+                                  
+                                  // Меняем порядок в DOM
+                                  const wrapper = thumbnailsWrapper;
+                                  const allThumbs = Array.from(wrapper.children);
+                                  
+                                  const fromThumb = allThumbs[fromIndex];
+                                  const toThumb = allThumbs[toIndex];
+                                  
+                                  if (fromIndex < toIndex) {
+                                      wrapper.insertBefore(fromThumb, toThumb.nextSibling);
+                                  } else {
+                                      wrapper.insertBefore(fromThumb, toThumb);
+                                  }
+                                  
+                                  updateThumbnailIndexes();
+                              }
+                          });
+                          
+                          // Touch events for mobile
+                          thumb.addEventListener('touchstart', function(e) {
+                              if (!isEditMode) return;
+                              
+                              touchStartX = e.touches[0].clientX;
+                              touchStartY = e.touches[0].clientY;
+                              draggedThumb = this;
+                              
+                              // Вибрация при начале перетаскивания
+                              if (navigator.vibrate) {
+                                  navigator.vibrate(50);
+                              }
+                              
+                              this.setAttribute('style',
+                                  'flex: 0 0 auto; width: 70px; height: 70px; margin-right: 8px; border-radius: 8px; overflow: hidden; cursor: grabbing; opacity: 0.5; border: 2px solid #4a90e2; transition: all 0.3s ease;'
+                              );
+                          }, { passive: true });
+                          
+                          thumb.addEventListener('touchmove', function(e) {
+                              if (!isEditMode || !draggedThumb) return;
+                              
+                              e.preventDefault();
+                              
+                              const touch = e.touches[0];
+                              const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                              
+                              // Находим миниатюру под пальцем
+                              const targetThumb = elementBelow?.closest?.('.thumbnail-slide');
+                              
+                              if (targetThumb && targetThumb !== this) {
+                                  this.setAttribute('style',
+                                      'flex: 0 0 auto; width: 70px; height: 70px; margin-right: 8px; border-radius: 8px; overflow: hidden; cursor: pointer; transform: scale(1.1); border: 2px solid #ff9500; transition: all 0.3s ease;'
+                                  );
+                              }
+                          }, { passive: false });
+                          
+                          thumb.addEventListener('touchend', function(e) {
+                              if (!isEditMode || !draggedThumb) return;
+                              
+                              const touch = e.changedTouches[0];
+                              const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                              const targetThumb = elementBelow?.closest?.('.thumbnail-slide');
+                              
+                              if (targetThumb && targetThumb !== draggedThumb) {
+                                  const fromIndex = parseInt(draggedThumb.dataset.index);
+                                  const toIndex = parseInt(targetThumb.dataset.index);
+                                  
+                                  // Меняем порядок в DOM
+                                  const wrapper = thumbnailsWrapper;
+                                  const allThumbs = Array.from(wrapper.children);
+                                  
+                                  const fromThumb = allThumbs[fromIndex];
+                                  const toThumb = allThumbs[toIndex];
+                                  
+                                  if (fromIndex < toIndex) {
+                                      wrapper.insertBefore(fromThumb, toThumb.nextSibling);
+                                  } else {
+                                      wrapper.insertBefore(fromThumb, toThumb);
+                                  }
+                                  
+                                  updateThumbnailIndexes();
+                              }
+                              
+                              draggedThumb = null;
+                              resetAllThumbnails();
+                          }, { passive: true });
+                      });
+                  }
+                  
+                  function updateThumbnailIndexes() {
+                      const thumbnails = photosContainer.querySelectorAll('.thumbnail-slide');
+                      thumbnails.forEach((thumb, index) => {
+                          thumb.dataset.index = index;
+                      });
+                      
+                      // Обновляем активную миниатюру
+                      updateActiveThumbnail(currentPhotoIndex);
                   }
               }
-          }
-
-          // Навешиваем обработчики на кнопки
-          const applyButton = document.getElementById('btnApply');
-          if (applyButton) {
-              applyButton.onclick = function() {
-                  submitApplication(currentGroupId);
-              };
-          }
-          
-          // Обработчик для кнопки "Загрузить аватар" в меню настроек
-          const uploadAvatarBtn = document.getElementById('btnUploadAvatarMenu');
-          if (uploadAvatarBtn) {
-              uploadAvatarBtn.onclick = function(e) {
-                  console.log('=== Upload Avatar Button Clicked ===');
-                  e.preventDefault();
-                  e.stopPropagation();
-                  console.log('canManageEvents:', canManageEvents);
-                  if (canManageEvents) {
-                      // Создаём временный input для открытия диалога выбора файла
-                      const tempInput = document.createElement('input');
-                      tempInput.type = 'file';
-                      tempInput.accept = 'image/*';
-                      tempInput.style.display = 'none';
-                      document.body.appendChild(tempInput);
-                      
-                      tempInput.onchange = function(event) {
-                          const file = event.target.files[0];
-                          if (file) {
-                              console.log('Selected file:', file.name, file.type, file.size);
-                              // Вызываем ту же функцию, что и при загрузке аватара
-                              processAvatarFile(file);
-                          }
-                      };
-                      
-                      tempInput.click();
-                      
-                      // Удаляем временный input после выбора
-                      setTimeout(() => {
-                          document.body.removeChild(tempInput);
-                      }, 1000);
-                  } else {
-                      showToast('⚠️ Только лидер или администратор может загрузить аватар');
-                  }
-                  document.getElementById('settingsMenu').style.display = 'none';
-              };
-              console.log('✅ Upload avatar button handler attached');
-          } else {
-              console.error('❌ Upload avatar button not found!');
-          }
-
-          // Логика мгновенного превью и автоматической отправки файла на сервер (только для лидеров)
-          if (canManageEvents) {
-              document.getElementById('groupAvatarFile')?.addEventListener('change', async function(e) {
-                  const files = e.target.files;
-                  if (files && files.length > 0) {
-                      let file = files[0];
-                      
-                      console.log('=== Avatar upload ===');
-                      console.log('File name:', file.name);
-                      console.log('File type:', file.type);
-                      console.log('File size:', file.size);
-
-                      // Проверяем HEIC ДО проверки MIME типа
-                      const isHeic = file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
-                      
-                      if (isHeic) {
-                          console.log('✅ HEIC file detected, will convert first');
-                          showToast('⏳ Конвертация HEIC в JPEG...');
-                          
-                          const jpegFile = await convertHeicToJpeg(file);
-                          if (!jpegFile) {
-                              showToast('❌ Ошибка конвертации HEIC');
-                              return;
-                          }
-                          file = jpegFile;
-                          console.log('✅ HEIC converted to:', file.name, 'type:', file.type, 'size:', file.size);
-                      } else {
-                          // Проверяем MIME тип только для НЕ-HEIC файлов
-                          if (!file.type.startsWith('image/')) {
-                              showToast('❌ Пожалуйста, выберите файл изображения');
-                              console.error('Invalid file type:', file.type, 'for file:', file.name);
-                              return;
-                          }
-                          console.log('✅ Valid image file:', file.type);
-                      }
-
-                      const reader = new FileReader();
-                      reader.onload = function(event) {
-                          openCropperModal(event.target.result, '/api/upload_group_avatar.php');
-                      };
-                      reader.readAsDataURL(file);
-                  }
-              });
           }
 
       } catch (error) {
@@ -3469,6 +4299,134 @@
   document.getElementById('btnCancelGroupEdit')?.addEventListener('click', closeEditGroupModal);
   document.getElementById('btnSaveGroupEdit')?.addEventListener('click', saveGroupTextData);
   
+  // Обработчик кнопки добавления лидера
+  document.getElementById('btnAddLeader')?.addEventListener('click', function() {
+    const addLeaderForm = document.getElementById('addLeaderForm');
+    if (addLeaderForm) {
+      addLeaderForm.style.display = 'block';
+      const searchInput = document.getElementById('leaderSearchInput');
+      if (searchInput) {
+        searchInput.value = '';
+        setTimeout(() => searchInput.focus(), 100);
+      }
+    }
+  });
+  
+  // Обработчик кнопки отмены добавления лидера
+  document.getElementById('btnCancelAddLeader')?.addEventListener('click', function() {
+    const addLeaderForm = document.getElementById('addLeaderForm');
+    if (addLeaderForm) {
+      addLeaderForm.style.display = 'none';
+      const searchInput = document.getElementById('leaderSearchInput');
+      if (searchInput) searchInput.value = '';
+    }
+  });
+  
+  // Поиск пользователей для назначения лидером
+  let searchTimeout = null;
+  document.getElementById('leaderSearchInput')?.addEventListener('input', function(e) {
+    const query = e.target.value.trim();
+    
+    // Очищаем предыдущий таймаут
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+    
+    if (query.length < 2) {
+      document.getElementById('leaderSearchResults').innerHTML = '<p style="text-align: center; color: #888; padding: 15px; font-size: 13px;">Введите минимум 2 символа</p>';
+      return;
+    }
+    
+    // Ждём 500ms после прекращения ввода
+    searchTimeout = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/search_users.php?q=${encodeURIComponent(query)}&group_id=${currentGroupId}`, {
+          credentials: 'include'
+        });
+        
+        const rawText = await response.text();
+        const jsonIdx = rawText.indexOf('{');
+        if (jsonIdx === -1) throw new Error('Не JSON');
+        
+        const data = JSON.parse(rawText.substring(jsonIdx));
+        const resultsContainer = document.getElementById('leaderSearchResults');
+        
+        if (!data.success || !data.users || data.users.length === 0) {
+          resultsContainer.innerHTML = '<p style="text-align: center; color: #888; padding: 15px; font-size: 13px;">Пользователи не найдены</p>';
+          return;
+        }
+        
+        let html = '';
+        data.users.forEach(user => {
+          const fullName = `${escapeHtml(user.first_name || '')} ${escapeHtml(user.last_name || '')}`.trim();
+          const avatar = user.avatar_url ? `<img src="${user.avatar_url}" alt="" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">` : 
+            `<div style="width: 40px; height: 40px; border-radius: 50%; background: #f0f0f2; display: flex; align-items: center; justify-content: center; font-size: 18px;">👤</div>`;
+          
+          html += `
+            <div class="user-search-item" data-user-id="${user.id}" 
+                 style="display: flex; align-items: center; gap: 12px; padding: 10px; cursor: pointer; border-bottom: 1px solid #f0f0f2;"
+                 onmouseover="this.style.background='#f4f4f7'" 
+                 onmouseout="this.style.background='transparent'"
+                 onclick="assignLeader(${user.id}, '${fullName.replace(/'/g, "\\'")}')">
+              ${avatar}
+              <div style="flex: 1;">
+                <div style="font-size: 14px; font-weight: 600; color: #1e1e20;">${fullName || 'Пользователь #' + user.id}</div>
+                <div style="font-size: 12px; color: #888;">Назначить лидером</div>
+              </div>
+            </div>
+          `;
+        });
+        
+        resultsContainer.innerHTML = html;
+        
+      } catch (err) {
+        console.error('Ошибка поиска:', err);
+        document.getElementById('leaderSearchResults').innerHTML = '<p style="text-align: center; color: #ff3b30; padding: 15px; font-size: 13px;">Ошибка поиска</p>';
+      }
+    }, 500);
+  });
+  
+  // Функция назначения лидера
+  async function assignLeader(userId, userName) {
+    if (!currentGroupId) {
+      showToast('❌ Ошибка: группа не загружена');
+      return;
+    }
+    
+    try {
+      const response = await fetch('/api/assign_group_leader.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          group_id: currentGroupId,
+          user_id: userId
+        })
+      });
+      
+      const rawText = await response.text();
+      const jsonIdx = rawText.indexOf('{');
+      if (jsonIdx === -1) throw new Error('Не JSON');
+      
+      const result = JSON.parse(rawText.substring(jsonIdx));
+      
+      if (result.success) {
+        showToast(`✅ ${userName} назначен лидером!`);
+        
+        // Перезагружаем данные группы
+        await loadGroup();
+        
+        // Обновляем поля редактирования
+        openEditGroupModal();
+      } else {
+        showToast('❌ Ошибка: ' + (result.error || 'не удалось назначить'));
+      }
+    } catch (err) {
+      console.error('Ошибка назначения лидера:', err);
+      showToast('❌ Ошибка сети при назначении');
+    }
+  }
+  
   // Обработчики модального окна создания/редактирования события
   document.getElementById('btnCancelCreateEvent')?.addEventListener('click', () => {
       closeCreateEventModal();
@@ -3477,13 +4435,6 @@
       document.getElementById('btnSaveCreateEvent').textContent = 'Создать';
   });
   document.getElementById('btnSaveCreateEvent')?.addEventListener('click', saveNewEvent);
-  
-  // Закрытие модального окна редактирования группы по клику на фон
-  document.getElementById('editGroupModal')?.addEventListener('click', (e) => {
-      if (e.target.id === 'editGroupModal') {
-          closeEditGroupModal();
-      }
-  });
 
   // Инициализация
   // 🔥 ИСПРАВЛЕНО: Принудительно закрываем чёрный кроппер при любой загрузке страницы!
@@ -3608,7 +4559,16 @@
                 }
                 
                 const response = await fetch(url, { credentials: 'include' });
-                const data = await response.json();
+                const text = await response.text();
+                let data;
+                try {
+                    const jsonIdx = text.indexOf('{');
+                    if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                    data = JSON.parse(text.substring(jsonIdx));
+                } catch (e) {
+                    console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                    throw new Error('Ошибка сервера');
+                }
                 
                 if (!data.success || !data.messages || data.messages.length === 0) return;
                 
@@ -3797,6 +4757,123 @@ function navigateToOriginalMessage(originalMessageId, clickedElement) {
         console.log('[Forward] Target row NOT found for ID:', originalMessageId);
         // Message might be outside current view (older than 100 messages)
         showToast('⚠️ Оригинальное сообщение не найдено в текущей выборке (ID: ' + originalMessageId + ')');
+    }
+}
+
+// === ФУНКЦИИ ПОЛНОЭКРАННОГО ПРОСМОТРА ФОТО ===
+let fullscreenPhotos = [];
+let fullscreenIndex = 0;
+
+function openFullscreenModal(photoIndex) {
+    const modal = document.getElementById('fullscreenPhotoModal');
+    const img = document.getElementById('fullscreenImage');
+    const counter = document.getElementById('fullscreenCounter');
+    
+    if (!modal || !img) return;
+    
+    // Получаем список всех фото
+    const slides = document.querySelectorAll('.swiper-slide');
+    fullscreenPhotos = [];
+    slides.forEach(slide => {
+        const photoImg = slide.querySelector('img');
+        if (photoImg) {
+            fullscreenPhotos.push(photoImg.src);
+        }
+    });
+    
+    if (fullscreenPhotos.length === 0) return;
+    
+    fullscreenIndex = photoIndex;
+    updateFullscreenPhoto();
+    
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeFullscreenModal() {
+    const modal = document.getElementById('fullscreenPhotoModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+    document.body.style.overflow = '';
+}
+
+function updateFullscreenPhoto() {
+    const img = document.getElementById('fullscreenImage');
+    const counter = document.getElementById('fullscreenCounter');
+    
+    if (img && fullscreenPhotos[fullscreenIndex]) {
+        img.src = fullscreenPhotos[fullscreenIndex];
+    }
+    
+    if (counter && fullscreenPhotos.length > 0) {
+        counter.textContent = `${fullscreenIndex + 1} / ${fullscreenPhotos.length}`;
+    }
+}
+
+function prevFullscreenPhoto() {
+    if (fullscreenPhotos.length === 0) return;
+    fullscreenIndex = (fullscreenIndex - 1 + fullscreenPhotos.length) % fullscreenPhotos.length;
+    updateFullscreenPhoto();
+}
+
+function nextFullscreenPhoto() {
+    if (fullscreenPhotos.length === 0) return;
+    fullscreenIndex = (fullscreenIndex + 1) % fullscreenPhotos.length;
+    updateFullscreenPhoto();
+}
+
+// Обработчики кнопок полноэкранного просмотра
+document.getElementById('btnCloseFullscreen')?.addEventListener('click', closeFullscreenModal);
+document.getElementById('btnPrevFullscreen')?.addEventListener('click', prevFullscreenPhoto);
+document.getElementById('btnNextFullscreen')?.addEventListener('click', nextFullscreenPhoto);
+
+// Закрытие по клику на фон
+document.getElementById('fullscreenPhotoModal')?.addEventListener('click', function(e) {
+    if (e.target.id === 'fullscreenPhotoModal') {
+        closeFullscreenModal();
+    }
+});
+
+// Управление свайпами и клавиатурой
+document.addEventListener('keydown', function(e) {
+    const modal = document.getElementById('fullscreenPhotoModal');
+    if (!modal || modal.style.display !== 'flex') return;
+    
+    if (e.key === 'Escape') {
+        closeFullscreenModal();
+    } else if (e.key === 'ArrowLeft') {
+        prevFullscreenPhoto();
+    } else if (e.key === 'ArrowRight') {
+        nextFullscreenPhoto();
+    }
+});
+
+// Свайпы для мобильных устройств
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.getElementById('fullscreenPhotoModal')?.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+});
+
+document.getElementById('fullscreenPhotoModal')?.addEventListener('touchend', function(e) {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+});
+
+function handleSwipe() {
+    const swipeThreshold = 50;
+    const diff = touchStartX - touchEndX;
+    
+    if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+            // Свайп влево - следующее фото
+            nextFullscreenPhoto();
+        } else {
+            // Свайп вправо - предыдущее фото
+            prevFullscreenPhoto();
+        }
     }
 }
 </script>

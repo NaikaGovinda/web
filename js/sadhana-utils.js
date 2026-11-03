@@ -84,12 +84,32 @@ export async function apiFetch(url, options = {}, retries = 2) {
             // Handle non-JSON responses
             const contentType = response.headers.get('content-type');
             let data;
-            if (contentType && contentType.includes('application/json')) {
-                data = await response.json();
-            } else {
-                const text = await response.text();
-                const jsonIdx = text.indexOf('{');
-                data = jsonIdx >= 0 ? JSON.parse(text.substring(jsonIdx)) : { success: response.ok };
+            let text = null;
+            
+            try {
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    text = await response.text();
+                    if (!text || text.trim() === '') {
+                        data = { success: response.ok };
+                    } else {
+                        const jsonIdx = text.indexOf('{');
+                        if (jsonIdx >= 0) {
+                            try {
+                                data = JSON.parse(text.substring(jsonIdx));
+                            } catch (parseError) {
+                                console.warn('JSON parse error in response:', text.substring(0, 200));
+                                data = { success: false, error: 'Invalid JSON response' };
+                            }
+                        } else {
+                            data = { success: false, error: text.substring(0, 200) };
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('apiFetch parse error:', e, 'Response text:', text);
+                data = { success: false, error: 'Parse error: ' + e.message };
             }
 
             if (!response.ok) {

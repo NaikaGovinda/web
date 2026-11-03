@@ -1,11 +1,26 @@
 <?php
 // api/sadhana/init.php — инициализация карточек по умолчанию только для НОВЫХ пользователей
+error_reporting(E_ALL);
+ini_set('display_errors', 0);
 header('Content-Type: application/json; charset=utf-8');
 
-$pdo = require __DIR__ . '/../db.php';
-require_once __DIR__ . '/../auth_helper.php';
+try {
+    $pdo = require __DIR__ . '/../db.php';
+    require_once __DIR__ . '/sadhana_init.php';
+    
+    if (!initSadhana($pdo)) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => 'Failed to init tables'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    
+    $user_id = getSadhanaUserId($pdo);
+    if (!$user_id) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Требуется вход'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 
-$user_id = requireAuth($pdo);
 
 // Проверяем, есть ли текущие активные карточки
 $stmt = $pdo->prepare("
@@ -67,3 +82,9 @@ echo json_encode([
     'initialized' => true,
     'cards' => $insertedCards
 ], JSON_UNESCAPED_UNICODE);
+
+} catch (Exception $e) {
+    error_log('init.php FATAL: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+}

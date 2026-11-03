@@ -121,7 +121,16 @@
                 if (loc) url += `&user_lat=${loc.lat}&user_lng=${loc.lng}`;
             }
             const response = await fetch(url);
-            const data = await response.json();
+            const text = await response.text();
+            let data;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                data = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             if (!data.success) throw new Error(data.error || 'Ошибка сервера');
             container.innerHTML = '';
             if (data.groups.length === 0) {

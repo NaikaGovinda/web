@@ -88,8 +88,12 @@
       });
 
       const cleanRawText = await response.text();
+      console.log('login_by_token response:', cleanRawText.substring(0, 500)); // DEBUG
       const jsonIdx = cleanRawText.indexOf('{');
-      if (jsonIdx === -1) throw new Error("JSON не найден");
+      if (jsonIdx === -1) {
+        console.error('No JSON found. Response:', cleanRawText);
+        throw new Error("JSON не найден. Ответ сервера: " + cleanRawText.substring(0, 200));
+      }
       const data = JSON.parse(cleanRawText.substring(jsonIdx));
 
       if (data.success) {

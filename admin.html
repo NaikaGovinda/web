@@ -164,7 +164,16 @@
     async function loadAdmin() {
         try {
             const authRes = await fetch('/api/check_auth.php');
-            const authData = await authRes.json();
+            const authText = await authRes.text();
+            let authData;
+            try {
+                const jsonIdx = authText.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                authData = JSON.parse(authText.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', authText.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
 
             if (!authData.is_authenticated) {
                 window.location.href = '/login.html';
@@ -172,7 +181,16 @@
             }
 
             const res = await fetch('/api/get_admin_data.php');
-            const data = await res.json();
+            const text = await res.text();
+            let data;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                data = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
 
             if (!data.success) {
                 document.getElementById('adminContent').innerHTML = `<p class="error-state">${escapeHtml(data.error || 'Доступ запрещён')}</p>`;
@@ -286,7 +304,16 @@
             const response = await fetch('/api/admin_get_all_users.php', {
                 credentials: 'include'
             });
-            const data = await response.json();
+            const text = await response.text();
+            let data;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                data = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
 
             if (data.success) {
                 let userHtml = '<option value="">-- Выберите пользователя --</option>';
@@ -329,7 +356,16 @@
                 body: JSON.stringify({ user_id: userId, role: roleValue })
             });
 
-            const result = await response.json();
+            const text = await response.text();
+            let result;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             if (result.success) {
                 showToast('✅ Глобальная роль пользователя успешно изменена!');
                 loadAdmin();
@@ -358,7 +394,16 @@
         const select = document.getElementById('groupLeaderId');
         try {
             const res = await fetch('/api/get_leaders.php');
-            const data = await res.json();
+            const text = await res.text();
+            let data;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                data = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             select.innerHTML = '<option value="">— Выберите лидеров —</option>';
             if (data.success && data.leaders) {
                 data.leaders.forEach(l => {
@@ -380,7 +425,16 @@
     async function editGroup(id) {
         try {
             const res = await fetch(`/api/get_group_for_edit.php?id=${id}`);
-            const data = await res.json();
+            const text = await res.text();
+            let data;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                data = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
 
             if (!data.success) {
                 showToast('❌ Ошибка: ' + (data.error || 'нет доступа'));
@@ -400,7 +454,16 @@
             document.getElementById('groupLng').value = g.lng !== null && g.lng !== undefined ? g.lng : '';
 
             const leadersRes = await fetch('/api/get_leaders.php');
-            const leadersData = await leadersRes.json();
+            const leadersText = await leadersRes.text();
+            let leadersData;
+            try {
+                const jsonIdx = leadersText.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                leadersData = JSON.parse(leadersText.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', leadersText.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             const select = document.getElementById('groupLeaderId');
             select.innerHTML = '<option value="">— Выберите лидеров —</option>';
 
@@ -517,7 +580,16 @@
                 body: JSON.stringify(data)
             });
 
-            const result = await response.json();
+            const text = await response.text();
+            let result;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
 
             if (result.success) {
                 showToast(isEdit ? '✅ Группа успешно обновлена!' : '🎉 Группа успешно создана!');
@@ -816,7 +888,16 @@
                 credentials: 'include',
                 body: JSON.stringify({ group_id: idToSend })
             });
-            const result = await response.json();
+            const text = await response.text();
+            let result;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             if (result.success) {
                 showToast('🗑️ Группа успешно удалена');
                 loadAdmin();

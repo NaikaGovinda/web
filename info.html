@@ -87,7 +87,16 @@ function escapeHtml(text) {
 async function loadInfoCenter() {
     try {
         const response = await fetch('/api/info_handler.php');
-        const data = await response.json();
+        const text = await response.text();
+        let data;
+        try {
+            const jsonIdx = text.indexOf('{');
+            if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+            data = JSON.parse(text.substring(jsonIdx));
+        } catch (e) {
+            console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+            throw new Error('Ошибка сервера');
+        }
 
         if (!data.success) throw new Error(data.error || 'Ошибка доступа');
 
@@ -214,7 +223,16 @@ document.getElementById('btnSaveInfoItem').addEventListener('click', async () =>
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: id ? 'update' : 'create', id, title, description, type, content })
         });
-        const result = await response.json();
+        const text = await response.text();
+        let result;
+        try {
+            const jsonIdx = text.indexOf('{');
+            if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+            result = JSON.parse(text.substring(jsonIdx));
+        } catch (e) {
+            console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+            throw new Error('Ошибка сервера');
+        }
 
         if (result.success) {
             showToast('🎉 Материал успешно добавлен в инфо-центр!');
@@ -255,7 +273,16 @@ document.getElementById('btnConfirmInfoDelete').addEventListener('click', async 
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'delete', link_id: idToSend })
         });
-        const result = await response.json();
+        const text = await response.text();
+        let result;
+        try {
+            const jsonIdx = text.indexOf('{');
+            if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+            result = JSON.parse(text.substring(jsonIdx));
+        } catch (e) {
+            console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+            throw new Error('Ошибка сервера');
+        }
 
         if (result.success) {
             showToast('🗑️ Запись успешно удалена');

@@ -52,37 +52,64 @@ $phone = isset($input['phone']) ? trim($input['phone']) : null;
 $max_contact = isset($input['max_contact']) ? trim($input['max_contact']) : null;
 $vk_contact = isset($input['vk_contact']) ? trim($input['vk_contact']) : null;
 
-if (!$group_id || !$leader_user_id) {
+if (!$group_id) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'error' => 'Не указан group_id или leader_user_id'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['success' => false, 'error' => 'Не указан group_id'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 $group_id = (int)$group_id;
-$leader_user_id = (int)$leader_user_id;
 
 try {
-    // Проверяем, что лидер принадлежит группе
-    $stmt = $pdo->prepare("SELECT 1 FROM group_leaders WHERE group_id = ? AND user_id = ?");
-    $stmt->execute([$group_id, $leader_user_id]);
-    if (!$stmt->fetch()) {
-        throw new Exception('Лидер не найден в этой группе');
+    // Если есть leader_user_id — обновляем существующего лидера
+    if ($leader_user_id) {
+        $leader_user_id = (int)$leader_user_id;
+        
+        // Проверяем, что лидер принадлежит группе
+        $stmt = $pdo->prepare("SELECT 1 FROM group_leaders WHERE group_id = ? AND user_id = ?");
+        $stmt->execute([$group_id, $leader_user_id]);
+        if (!$stmt->fetch()) {
+            throw new Exception('Лидер не найден в этой группе');
+        }
+        
+        // Обновляем контакты лидера
+        $stmt = $pdo->prepare("
+            UPDATE group_leaders 
+            SET phone = ?, max_contact = ?, vk_contact = ?
+            WHERE group_id = ? AND user_id = ?
+        ");
+        
+        $stmt->execute([
+            $phone,
+            $max_contact,
+            $vk_contact,
+            $group_id,
+            $leader_user_id
+        ]);
+    } else {
+        // Если нет leader_user_id — добавляем нового лидера (второго)
+        // Получаем количество лидеров в группе
+        $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM group_leaders WHERE group_id = ?");
+        $stmt->execute([$group_id]);
+        $result = $stmt->fetch();
+        
+        if ($result && $result['count'] >= 2) {
+            throw new Exception('В группе уже есть два лидера');
+        }
+        
+        // Добавляем нового лидера с пустым user_id (контакты без привязки к пользователю)
+        $stmt = $pdo->prepare("
+            INSERT INTO group_leaders (group_id, user_id, phone, max_contact, vk_contact)
+            VALUES (?, 0, ?, ?, ?)
+        ");
+        
+        $stmt->execute([
+            $group_id,
+            $phone,
+            $max_contact,
+            $vk_contact
+        ]);
     }
-    
-    // Обновляем контакты лидера
-    $stmt = $pdo->prepare("
-        UPDATE group_leaders 
-        SET phone = ?, max_contact = ?, vk_contact = ?
-        WHERE group_id = ? AND user_id = ?
-    ");
-    
-    $stmt->execute([
-        $phone,
-        $max_contact,
-        $vk_contact,
-        $group_id,
-        $leader_user_id
-    ]);
     
     echo json_encode([
         'success' => true,

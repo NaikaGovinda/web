@@ -4,13 +4,13 @@ header('Content-Type: application/json; charset=utf-8');
 
 $pdo = require __DIR__ . '/../db.php';
 require_once __DIR__ . '/../auth_helper.php';
-
-$user_id = requireAuth($pdo);
-
-$limit = min(max((int)($_GET['limit'] ?? 10), 1), 50);
+require_once __DIR__ . '/sadhana_db_helper.php';
 
 try {
-    // Получаем прогресс всех активных пользователей за сегодня
+    ensureSadhanaTablesExist($pdo);
+    $user_id = requireAuth($pdo);
+
+    $limit = min(max((int)($_GET['limit'] ?? 10), 1), 50);
     $today = date('Y-m-d');
     
     $stmt = $pdo->prepare("

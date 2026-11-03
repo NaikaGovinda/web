@@ -128,7 +128,16 @@
 				body: JSON.stringify({ application_id: parseInt(appId), status: status })
 			});
 			
-			const result = await response.json();
+			const text = await response.text();
+			let result;
+			try {
+				const jsonIdx = text.indexOf('{');
+				if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+				result = JSON.parse(text.substring(jsonIdx));
+			} catch (e) {
+				console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+				throw new Error('Ошибка сервера');
+			}
 			if (result.success) {
 				// Выводим красивое уведомление в зависимости от выбранного действия
 				if (status === 'approved') {

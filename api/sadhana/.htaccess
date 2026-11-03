@@ -1,15 +1,15 @@
-DirectoryIndex index.php
+DirectoryIndex cards.php
 Options -Indexes
 
 RewriteEngine On
-
-# Если запрашивается .php файл — отдаём его
-RewriteCond %{REQUEST_FILENAME} \.php$ -f
-RewriteRule ^ - [L]
 
 # Если запрашивается существующий файл — отдаём его
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [L]
 
-# Перенаправляем ВСЁ на index.php в этой папке
-RewriteRule ^(.*)$ /api/sadhana/index.php [L]
+# Если запрашивается существующая папка — отдаём её
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Всё остальное на index.php
+RewriteRule ^(.*)$ index.php [QSA,L]

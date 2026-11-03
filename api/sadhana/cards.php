@@ -4,15 +4,16 @@ header('Content-Type: application/json; charset=utf-8');
 
 $pdo = require __DIR__ . '/../db.php';
 require_once __DIR__ . '/../auth_helper.php';
-
-$user_id = requireAuth($pdo);
-
-$method = $_SERVER['REQUEST_METHOD'];
+require_once __DIR__ . '/sadhana_db_helper.php';
 
 try {
+    ensureSadhanaTablesExist($pdo);
+    $user_id = requireAuth($pdo);
+    
+    $method = $_SERVER['REQUEST_METHOD'];
+    
     switch ($method) {
         case 'GET':
-            // Получаем карточки пользователя (не архивированные)
             $stmt = $pdo->prepare("
                 SELECT id, name, type, target_value, unit, is_archived, created_at
                 FROM sadhana_cards
@@ -35,7 +36,6 @@ try {
             $data = json_decode(file_get_contents('php://input'), true);
             
             if (!empty($data['action']) && in_array($data['action'], ['archive', 'delete'])) {
-                // Полностью удаляем карточку и логи из БД
                 $card_id = $data['id'] ?? null;
                 
                 if (!$card_id) {
@@ -44,7 +44,6 @@ try {
                     exit;
                 }
                 
-                // Проверяем что карточка принадлежит пользователю
                 $stmt = $pdo->prepare("SELECT id FROM sadhana_cards WHERE id = ? AND user_id = ?");
                 $stmt->execute([$card_id, $user_id]);
                 if (!$stmt->fetch()) {
@@ -53,7 +52,6 @@ try {
                     exit;
                 }
                 
-                // Удаляем логи и карточку
                 $stmt = $pdo->prepare("DELETE FROM sadhana_daily_logs WHERE card_id = ? AND user_id = ?");
                 $stmt->execute([$card_id, $user_id]);
 
@@ -64,7 +62,6 @@ try {
                 exit;
             }
             
-            // Создаём новую карточку
             if (empty($data['name'])) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'error' => 'Введите название'], JSON_UNESCAPED_UNICODE);

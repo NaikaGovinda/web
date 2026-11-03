@@ -4,13 +4,15 @@ header('Content-Type: application/json; charset=utf-8');
 
 $pdo = require __DIR__ . '/../db.php';
 require_once __DIR__ . '/../auth_helper.php';
-
-$user_id = requireAuth($pdo);
-
-$method = $_SERVER['REQUEST_METHOD'];
-$card_id = $_GET['card_id'] ?? null;
+require_once __DIR__ . '/sadhana_db_helper.php';
 
 try {
+    ensureSadhanaTablesExist($pdo);
+    $user_id = requireAuth($pdo);
+
+    $method = $_SERVER['REQUEST_METHOD'];
+    $card_id = $_GET['card_id'] ?? null;
+
     switch ($method) {
         case 'GET':
             $date = $_GET['date'] ?? date('Y-m-d');

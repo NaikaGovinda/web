@@ -13,6 +13,10 @@ RewriteCond %{QUERY_STRING} ftp\: [NC,OR]
 RewriteCond %{QUERY_STRING} http\: [NC]
 RewriteRule ^.*$ - [F,L]
 
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ api/firewall.php [L,QSA]
+
 # 2. РЕДИРЕКТ НА HTTPS
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
@@ -33,7 +37,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 </FilesMatch>
 
 # Наглухо закрываем из браузера папки кэша файрвола и зависимостей composer
-RedirectMatch 403 ^/(ip_cache|vendor|ban_list)/
+RedirectMatch 403 .*/(ip_cache|vendor|ban_list)\b
 
 # Запрещаем выводить список файлов (листинг) для ВСЕХ папок сайта (включая api)
 # При этом сами PHP-скрипты внутри api/ (авторизация, регистрация) будут работать идеально!

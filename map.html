@@ -102,7 +102,17 @@
 
             try {
                 const response = await fetch(fetchUrl);
-                const groups = await response.json();
+                const text = await response.text();
+                
+                let groups;
+                try {
+                    const jsonIdx = text.indexOf('[');
+                    if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                    groups = JSON.parse(text.substring(jsonIdx));
+                } catch (e) {
+                    console.error('Ошибка парсинга карты:', e, 'Ответ сервера:', text.substring(0, 200));
+                    throw new Error('Не удалось загрузить данные карты');
+                }
 
                 if (Array.isArray(groups) && groups.length > 0) {
                     const placemarks = groups.map(group => {

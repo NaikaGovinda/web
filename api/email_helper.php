@@ -37,19 +37,19 @@ function sendVerificationEmail($to, $code) {
         $mail->Port = $config['email']['port']; 
         
         // Включаем проверку SSL только в production
-        $appEnv = getenv('APP_ENV') ?: 'production';
-        if ($appEnv === 'production') {
-            $mail->SMTPOptions = null; // Используем стандартную проверку SSL
-        } else {
-            // Отключаем строгую проверку SSL только в development (XAMPP)
-            $mail->SMTPOptions = [
-                'ssl' => [
-                    'verify_peer' => false,
-                    'verify_peer_name' => false,
-                    'allow_self_signed' => true
-                ]
-            ];
-        }
+		$appEnv = getenv('APP_ENV') ?: 'production';
+		if ($appEnv === 'production') {
+			$mail->SMTPOptions = []; // ИСПРАВЛЕНО: пустой массив вместо null для PHP 8+
+		} else {
+			// Отключаем строгую проверку SSL только в development (XAMPP)
+			$mail->SMTPOptions = [
+				'ssl' => [
+					'verify_peer' => false,
+					'verify_peer_name' => false,
+					'allow_self_signed' => true
+				]
+			];
+		}
 
         $mail->CharSet = 'UTF-8';
 

@@ -7,34 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        .sadhana-link-card {
-            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-            color: white !important;
-            padding: 20px;
-            border-radius: 20px;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 24px;
-            transition: 0.3s;
-            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
-            border: none;
-        }
-        .sadhana-link-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 30px rgba(79, 70, 229, 0.4);
-        }
-        .sadhana-link-card .icon {
-            background: rgba(255,255,255,0.2);
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-        }
+
     </style>
     <script src="assets/custom-cropper.js"></script>
 </head>
@@ -428,7 +401,16 @@
                 credentials: 'include',
                 body: JSON.stringify({ user_id: currentUserId })
             });
-            const result = await response.json();
+            const text = await response.text();
+            let result;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             if (result.success) {
                 updateNotifBadge(0);
                 const listEl = document.getElementById('notificationsList');
@@ -596,19 +578,6 @@
     <h2 class="profile-name">${escapeHtml(user_info.first_name)} ${escapeHtml(user_info.last_name || '')}</h2>
 </div>
 
-<a href="/sadhana.html" class="sadhana-link-card" target="_blank">
-    <div style="display: flex; align-items: center; gap: 15px;">
-        <div class="icon">🕉️</div>
-        <div>
-            <div style="font-weight: 700; font-size: 17px;">Моя Садхана</div>
-            <div style="font-size: 13px; opacity: 0.8;">Трекер ежедневных практик</div>
-        </div>
-    </div>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="9 18 15 12 9 6"></polyline>
-    </svg>
-</a>
-
 <div class="profile-info card">
     <div class="profile-info-item">
         <span class="profile-info-value">${escapeHtml(user_info.email || 'Не указан')}</span>
@@ -674,6 +643,7 @@
                     if (app.status === 'approved') {
                         html += `<button class="js-btn-leave" data-app-id="${app.id}" data-group-name="${escapeHtml(app.group_name)}" style="padding:6px 12px; border-radius:8px; border:1px solid #ccc; background:#f5f5f7; color:#666; font-size:13px; font-weight:600; cursor:pointer;">Выйти</button>`;
                     }
+
                     if (app.status === 'rejected') {
                         html += `<button class="js-btn-cancel" data-app-id="${app.id}" style="padding:6px 12px; border-radius:8px; border:1px solid #ddd; background:#f5f5f7; color:#888; font-size:13px; font-weight:600; cursor:pointer;">Удалить</button>`;
                     }
@@ -696,7 +666,16 @@
                     if (leaderResponse.status === 403 || leaderResponse.status === 401) {
                         console.log("Доступ к панели лидера ограничен согласно роли аккаунта.");
                     } else {
-                        const leaderData = await leaderResponse.json();
+                        const leaderText = await leaderResponse.text();
+                        let leaderData;
+                        try {
+                            const jsonIdx = leaderText.indexOf('{');
+                            if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                            leaderData = JSON.parse(leaderText.substring(jsonIdx));
+                        } catch (e) {
+                            console.error('Ошибка парсинга:', e, 'Ответ сервера:', leaderText.substring(0, 200));
+                            throw new Error('Ошибка сервера');
+                        }
                         leader_applications = leaderData.success ? leaderData.applications : [];
 
                         html += `
@@ -820,7 +799,16 @@
                     credentials: 'include'
                 });
 
-                const result = await response.json();
+                const text = await response.text();
+                let result;
+                try {
+                    const jsonIdx = text.indexOf('{');
+                    if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                    result = JSON.parse(text.substring(jsonIdx));
+                } catch (e) {
+                    console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                    throw new Error('Ошибка сервера');
+                }
 
                 if (result.success) {
                     showToast('✅ Профиль успешно обновлен!');
@@ -847,7 +835,16 @@
             if (modal) modal.style.display = 'none';
             try {
                 const response = await fetch('/api/logout.php', { method: 'POST' });
-                const result = await response.json();
+                const text = await response.text();
+                let result;
+                try {
+                    const jsonIdx = text.indexOf('{');
+                    if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                    result = JSON.parse(text.substring(jsonIdx));
+                } catch (e) {
+                    console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                    throw new Error('Ошибка сервера');
+                }
                 if (result.success) {
                     localStorage.removeItem('auth_token');
                     localStorage.removeItem('user_id');
@@ -889,7 +886,16 @@
                     credentials: 'include',
                     body: JSON.stringify({ application_id: parseInt(pendingLeaveApplicationId) })
                 });
-                const result = await response.json();
+                const text = await response.text();
+                let result;
+                try {
+                    const jsonIdx = text.indexOf('{');
+                    if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                    result = JSON.parse(text.substring(jsonIdx));
+                } catch (e) {
+                    console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                    throw new Error('Ошибка сервера');
+                }
                 if (result.success) {
                     showToast('✅ Вы успешно покинули группу');
                     addLocalNotification('group_removed', 'Вы покинули группу', 'Вы успешно вышли из группы.');
@@ -935,11 +941,29 @@
 
         document.getElementById('btnNotifications')?.addEventListener('click', openNotificationPanel);
         document.getElementById('btnCloseNotifs')?.addEventListener('click', closeNotificationPanel);
-        document.getElementById('btnClearAllNotifs')?.addEventListener('click', () => {
-            if (confirm('Очистить все уведомления?')) {
-                clearAllNotifications();
-            }
-        });
+        // Настройка обработчиков событий
+		// Заменяем блок с confirm на открытие красивого модального окна
+		document.getElementById('btnClearAllNotifs')?.addEventListener('click', () => {
+			const textEl = document.getElementById('confirmModalText');
+			if (textEl) textEl.textContent = 'Очистить все уведомления?';
+			
+			const modal = document.getElementById('customConfirmModal');
+			if (modal) modal.style.display = 'flex';
+		});
+
+		// Кнопка «Да» в модальном окне выполняет саму очистку
+		document.getElementById('btnConfirmYes')?.addEventListener('click', () => {
+			const modal = document.getElementById('customConfirmModal');
+			if (modal) modal.style.display = 'none';
+			clearAllNotifications();
+			showToast('Уведомления очищены!'); 
+		});
+
+		// Кнопка «Отмена» просто закрывает окно
+		document.getElementById('btnConfirmNo')?.addEventListener('click', () => {
+			const modal = document.getElementById('customConfirmModal');
+			if (modal) modal.style.display = 'none';
+		});
 
         document.querySelectorAll('.js-leader-approve, .js-leader-reject').forEach(btn => {
             btn.addEventListener('click', async () => {
@@ -959,7 +983,16 @@
                 credentials: 'include',
                 body: JSON.stringify({ application_id: parseInt(appId) })
             });
-            const result = await response.json();
+            const text = await response.text();
+            let result;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                result = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга:', e, 'Ответ сервера:', text.substring(0, 200));
+                throw new Error('Ошибка сервера');
+            }
             if (result.success) {
                 showToast('✅ Заявка успешно отменена');
                 addLocalNotification('application_cancelled', 'Заявка отменена', 'Вы отменили заявку на вступление.');
@@ -1183,6 +1216,27 @@
         </div>
     </div>
 </div>
+
+<!-- Кастомное модальное окно подтверждения (поверх всех окон) -->
+<div id="customConfirmModal" style="display: none; position: fixed; z-index: 999999; left: 0; top: 0; width: 100vw; height: 100vh; background-color: rgba(0,0,0,0.5); justify-content: center; align-items: center; padding: 16px; box-sizing: border-box;">
+    <div style="background-color: #f5f5dc; padding: 24px; border-radius: 20px; text-align: center; width: 100%; max-width: 320px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); animation: modalFadeIn 0.2s ease-out;">
+        <p id="confirmModalText" style="color: #333; font-size: 16px; font-weight: 500; margin: 0 0 24px 0; line-height: 1.4;">Вы уверены?</p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button id="btnConfirmYes" style="background-color: #40e0d0; color: white; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: bold; flex: 1; font-size: 15px; -webkit-tap-highlight-color: transparent;">Да</button>
+            <button id="btnConfirmNo" style="background-color: #e0e0e0; color: #666; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: bold; flex: 1; font-size: 15px; -webkit-tap-highlight-color: transparent;">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Легкая анимация появления для красоты */
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+</style>
+
+
 </div>
 
 <script src="/android.js"></script>

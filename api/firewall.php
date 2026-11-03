@@ -1,9 +1,11 @@
+
 <?php
+
 // === НАСТРОЙКИ СИСТЕМЫ БЕЗОПАСНОСТИ ===
-define('MAX_REQUESTS_PER_SECOND', 10); 
-define('CACHE_DIR', __DIR__ . '/ip_cache'); 
-define('BAN_DIR', __DIR__ . '/ban_list'); // Папка для забаненных IP
-define('CLEANUP_CHANCE', 5); 
+if (!defined('MAX_REQUESTS_PER_SECOND')) define('MAX_REQUESTS_PER_SECOND', 10); 
+if (!defined('CACHE_DIR'))               define('CACHE_DIR', __DIR__ . '/ip_cache'); 
+if (!defined('BAN_DIR'))                 define('BAN_DIR', __DIR__ . '/ban_list'); 
+if (!defined('CLEANUP_CHANCE'))          define('CLEANUP_CHANCE', 5); 
 
 $user_ip = $_SERVER['REMOTE_ADDR'];
 $ban_file = BAN_DIR . '/' . md5($user_ip) . '.lock';
@@ -47,94 +49,155 @@ if (!$is_static) {
     }
 
     // 2. ЗАЩИТА ОТ ФЛУДА (RATE LIMITING)
-    $ip_file = CACHE_DIR . '/' . md5($user_ip) . '.json';
-    $current_time = time();
-    $ip_data = ['time' => $current_time, 'count' => 1];
+    // === НАСТРОЙКИ СИСТЕМЫ БЕЗОПАСНОСТИ ===
+	if (!defined('FLOOD_WINDOW'))        define('FLOOD_WINDOW', 5); 
+	if (!defined('MAX_REQS_IN_WINDOW'))  define('MAX_REQS_IN_WINDOW', 25);
 
-    if (file_exists($ip_file)) {
-        $file_content = @file_get_contents($ip_file);
-        if ($file_content) {
-            $decoded = json_decode($file_content, true);
-            if (isset($decoded['time']) && $decoded['time'] == $current_time) {
-                $ip_data['count'] = $decoded['count'] + 1;
-            }
-        }
-    }
+	$ip_file = CACHE_DIR . '/' . md5($user_ip) . '.json';
+	$current_time = time();
 
-    @file_put_contents($ip_file, json_encode($ip_data));
+	$ip_data = ['history' => []];
 
-    // Если флудят — отправляем в бан-лист
-    if ($ip_data['count'] > MAX_REQUESTS_PER_SECOND) {
-        if (!is_dir(BAN_DIR)) { @mkdir(BAN_DIR, 0777, true); }
-        @file_put_contents($ban_file, json_encode(['reason' => 'flood', 'date' => date('Y-m-d H:i:s')]));
-        
-        header('HTTP/1.1 429 Too Many Requests');
-        echo "<h1>429 Too Many Requests</h1>Слишком много запросов. Вы заблокированы.";
-        exit();
-    }
+	if (file_exists($ip_file)) {
+		$file_content = @file_get_contents($ip_file);
+		if ($file_content) {
+			$decoded = json_decode($file_content, true);
+			if (isset($decoded['history']) && is_array($decoded['history'])) {
+				$ip_data['history'] = $decoded['history'];
+			}
+		}
+	}
+
+	// Добавляем текущий клик (таймстамп) в историю
+	$ip_data['history'][] = $current_time;
+
+	// Очищаем историю от кликов, которые были старше нашего окна (5 секунд назад)
+	$ip_data['history'] = array_filter($ip_data['history'], function($timestamp) use ($current_time) {
+		return ($current_time - $timestamp) <= FLOOD_WINDOW;
+	});
+
+	// Сохраняем обновленную историю
+	@file_put_contents($ip_file, json_encode(['history' => array_values($ip_data['history'])]));
+	
+	// Если флудят — отправляем в бан-лист
+	if (count($ip_data['history']) > MAX_REQS_IN_WINDOW) {
+		
+		// Инициализируем сессию, чтобы у пользователя гарантированно появилась кука PHPSESSID
+		if (session_status() === PHP_SESSION_NONE) {
+			@session_start();
+		}
+
+		// 1. У реального пользователя ВСЕГДА есть User-Agent
+		$user_agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+		
+		// 2. Проверяем, пустые ли куки
+		$has_cookies = !empty($_COOKIE);
+		
+		if (empty($user_agent) || !$has_cookies) {
+			// ЖЕСТКИЙ БАН ДЛЯ БОТОВ (нет UA или нет кук)
+			if (!is_dir(BAN_DIR)) { 
+				@mkdir(BAN_DIR, 0777, true); 
+			}
+			@file_put_contents($ban_file, json_encode(['reason' => 'flood', 'date' => date('Y-m-d H:i:s')]));
+			
+			header('HTTP/1.1 403 Forbidden'); // Для ботов лучше отдавать 403
+			echo "<h1>403 Forbidden</h1>Access denied by firewall. Your IP has been blacklisted.";
+			exit();
+		} else {
+			// МЯГКОЕ ПРЕДУПРЕЖДЕНИЕ ДЛЯ ЧЕЛОВЕКА (клиент сохраняет куки)
+			header('HTTP/1.1 429 Too Many Requests');
+			header('Retry-After: 5');
+			echo "<h1>Слишком быстро!</h1>Пожалуйста, подождите 5 секунд перед следующим кликом.";
+			exit();
+		}
+	}
 }
 
 // 3. ЗАЩИТА ОТ ВЗЛОМА (ЧЕРНЫЙ СПИСОК ПАТТЕРНОВ)
-// Используем более точные правила, чтобы не блокировать легитимные запросы
-$bad_patterns = [
-    '/\.\.\//',           // Path traversal
-    '/\.%2e/i',           // Encoded traversal
-    '/%2e%2e/i',          // Encoded traversal
-    '/cgi-bin/i',         // CGI access
-    '/\/bin\/(sh|bash|cmd)/i',  // Shell access
-    '/<script/i',         // XSS
-    '/union\s+select/i',  // SQL injection (specific)
-    '/drop\s+table/i',    // SQL injection (specific)
-    '/insert\s+into/i',   // SQL injection (specific)
-];
+    // Используем точные правила с корректным экранированием слэшей для PHP
+    $bad_patterns = [
+			# Старые правила
+		'/\.\.\//',
+		'/\.%2e/i',
+		'/%2e%2e/i',
+		'/cgi-bin/i',
+		'/\/bin\/(sh|bash|cmd)/i',
+		'/<script/i',
+		'/union\s+select/i',
+		'/drop\s+table/i',
+		'/insert\s+into/i', // <-- Здесь запятая была
+		
+		# НОВЫЕ ПРАВИЛА
+		'#\.env(\.|$)#i',
+		'#\.git\b#i',
+		'#\.ht(access|passw)#i',
+		'#wp-(load|config|settings|blog-header)#i',
+		'#\.(sql|bak|old|ini|log)$#i',
+		'#(xmlrpc|phpinfo)\.php#i',
+		'#cgi-bin.*\b(sh|bash)\b#i', // <-- ВОТ ЗДЕСЬ ОБЯЗАТЕЛЬНО НУЖНА ЗАПЯТАЯ!
 
-$is_attack = false;
+		# АВТОБАН ДЛЯ БОТОВ-СКАНЕРОВ
+		'#\b(?:[a-z0-9]{1,4}|[0-9]+)\.php#i', 
+		'#\.php\.php$#i',
+		'#\b(?:admin(?:funs)?|wso|edit|ms-edit|setup)\.php#i',
+		'#\b(?:classwithtostring|gelay|lock360|gecko-new|gecko|wicked|cah|ioxi-o|akcc|epinyins)\.php#i'
+    ];
 
-// 🔥 ИСПРАВЛЕНО: Проверяем только параметры запроса (QUERY_STRING), исключая имена самих скриптов
-$query_string = $_SERVER['QUERY_STRING'] ?? '';
-$decoded_query = urldecode($query_string);
+    $is_attack = false;
 
-// Сканируем на атаки только адресную строку с параметрами (все, что после знака ?)
-foreach ($bad_patterns as $pattern) {
-    if (preg_match($pattern, $query_string) || preg_match($pattern, $decoded_query)) {
-        $is_attack = true;
-        break;
+    // Проверяем параметры запроса и сам запрашиваемый путь (REQUEST_URI)
+    $query_string = $_SERVER['QUERY_STRING'] ?? '';
+    $request_uri = $_SERVER['REQUEST_URI'] ?? '';
+
+    $decoded_query = urldecode($query_string);
+    $decoded_uri = urldecode($request_uri);
+
+    // Сканируем на атаки параметры и сам путь к файлу
+    foreach ($bad_patterns as $pattern) {
+        if (
+            preg_match($pattern, $query_string) ||  
+            preg_match($pattern, $decoded_query) ||
+            preg_match($pattern, $request_uri) || 
+            preg_match($pattern, $decoded_uri)
+        ) {
+            $is_attack = true;
+            break;
+        }
     }
-}
 
-// Дополнительно сканируем входящий массив GET-параметров
-if (!$is_attack && !empty($_GET)) {
-    foreach ($_GET as $key => $value) {
-        if (is_string($value)) {
-            foreach ($bad_patterns as $pattern) {
-                if (preg_match($pattern, $value)) {
-                    $is_attack = true;
-                    break 2;
+    // Дополнительно сканируем входящий массив GET-параметров
+    if (!$is_attack && !empty($_GET)) {
+        foreach ($_GET as $key => $value) {
+            if (is_string($value)) {
+                foreach ($bad_patterns as $pattern) {
+                    if (preg_match($pattern, $value)) {
+                        $is_attack = true;
+                        break 2;
+                    }
                 }
             }
         }
     }
-}
 
-// ЕСЛИ ОБНАРУЖЕНА НАСТОЯЩАЯ АТАКA — ВНОСИМ IP В БАН И ОСТАНАВЛИВАЕМ
-if ($is_attack) {
-    // Создаем папку банов, если скрипт её не нашел
-    if (!is_dir(BAN_DIR)) {
-        @mkdir(BAN_DIR, 0777, true);
+    // ЕСЛИ ОБНАРУЖЕНА НАСТОЯЩАЯ АТАКA — ВНОСИМ В БАН И ОСТАНАВЛИВАЕМ
+    if ($is_attack) {
+        if (!is_dir(BAN_DIR)) {
+            @mkdir(BAN_DIR, 0777, true);
+        }
+
+        // Создаем файл блокировки для этого IP
+        $full_request = $_SERVER['REQUEST_URI'];
+        $ban_info = ['reason' => 'exploit_scan', 'request' => $full_request, 'date' => date('Y-m-d H:i:s')];
+        @file_put_contents($ban_file, json_encode($ban_info));
+
+        // Пишем запись в общий лог файлов безопасности
+        $log_file = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'firewall_blocked.log';
+        $log_message = "[" . date('Y-m-d H:i:s') . "] PERM BAN: IP " . $user_ip . " заблокирован за запрос " . $full_request . "\n";
+        @file_put_contents($log_file, $log_message, FILE_APPEND);
+
+        header('HTTP/1.1 403 Forbidden');
+        header('Content-Type: text/html; charset=utf-8');
+        echo "<h1>403 Forbidden</h1>Access denied by firewall. Your IP has been blacklisted.";
+        exit();
     }
 
-    // Создаем файл блокировки для этого IP
-    $full_request = $_SERVER['REQUEST_URI'];
-    $ban_info = ['reason' => 'exploit_scan', 'request' => $full_request, 'date' => date('Y-m-d H:i:s')];
-    @file_put_contents($ban_file, json_encode($ban_info));
-
-    // Пишем запись в общий лог файлов безопасности
-    $log_file = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'firewall_blocked.log';
-    $log_message = "[" . date('Y-m-d H:i:s') . "] PERM BAN: IP " . $user_ip . " заблокирован за запрос " . $full_request . "\n";
-    @file_put_contents($log_file, $log_message, FILE_APPEND);
-
-    header('HTTP/1.1 403 Forbidden');
-    header('Content-Type: text/html; charset=utf-8');
-    echo "<h1>403 Forbidden</h1>Access denied by firewall. Your IP has been blacklisted.";
-    exit();
-}

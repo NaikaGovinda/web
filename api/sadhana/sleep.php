@@ -4,12 +4,14 @@ header('Content-Type: application/json; charset=utf-8');
 
 $pdo = require __DIR__ . '/../db.php';
 require_once __DIR__ . '/../auth_helper.php';
-
-$user_id = requireAuth($pdo);
-
-$method = $_SERVER['REQUEST_METHOD'];
+require_once __DIR__ . '/sadhana_db_helper.php';
 
 try {
+    ensureSadhanaTablesExist($pdo);
+    $user_id = requireAuth($pdo);
+
+    $method = $_SERVER['REQUEST_METHOD'];
+
     switch ($method) {
         case 'GET':
             // Получаем лог сна за определённую дату

@@ -98,16 +98,24 @@
       return div.innerHTML;
     }
 
-    function getUserLocation() {
-        return new Promise((resolve) => {
-            if (!navigator.geolocation) { resolve(null); return; }
-            navigator.geolocation.getCurrentPosition(
-                (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-                (err) => { console.warn("Геолокация недоступна:", err.message); resolve(null); },
-                { timeout: 5000, enableHighAccuracy: true }
-            );
-        });
-    }
+	function getUserLocation() {
+		return new Promise((resolve) => {
+			if (!navigator.geolocation) {
+				resolve(null);
+				return;
+			}
+			navigator.geolocation.getCurrentPosition(
+				(pos) => {
+					resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+				},
+				(err) => {
+					console.log(err);
+					resolve(null);
+				},
+				{ timeout: 5000, enableHighAccuracy: true }
+			); 
+		});
+	}
 
     async function loadGroups(filter = 'nearby') {
         const container = document.getElementById('groupsContainer');
@@ -126,7 +134,19 @@
             }
     
             const response = await fetch(url);
-            const data = await response.json();
+            const text = await response.text();
+            
+            let data;
+            try {
+                const jsonIdx = text.indexOf('{');
+                if (jsonIdx === -1) throw new Error('JSON не найден в ответе');
+                data = JSON.parse(text.substring(jsonIdx));
+            } catch (e) {
+                console.error('Ошибка парсинга групп:', e, 'Ответ сервера:', text.substring(0, 200));
+                container.innerHTML = '<p class="error-state">Не удалось загрузить группы. Проверьте подключение к серверу.</p>';
+                return;
+            }
+            
             if (!data.success) throw new Error(data.error || 'Ошибка сервера');
     
             container.innerHTML = '';
@@ -161,7 +181,7 @@
                 container.appendChild(card);
             });
         } catch (error) {
-            console.error('Ошибка:', error);
+            console.log('Ошибка:', error);
             container.innerHTML = '<p class="error-state">Не удалось загрузить группы</p>';
         }
     }
